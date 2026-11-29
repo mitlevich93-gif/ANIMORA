@@ -61,7 +61,8 @@ footer{text-align:center;padding:30px;color:#888;border-top:1px solid #292940}
 <section id="create">
   <h2 id="createTitle">Твоя історія починається тут</h2>
   <textarea id="idea" placeholder="Опиши ідею свого мультсеріалу..."></textarea>
-  <p class="center"><button class="button" onclick="alert('Це демонстраційна версія. Генерацію ШІ підключимо на наступному етапі.')" id="createButton">Створити мультсеріал</button></p>
+  <p class="center"><button class="button" id="createButton">Створити мультсеріал</button></p>
+  <div id="aiResult" role="status" aria-live="polite" style="display:none;margin-top:22px;padding:20px;background:#1b1b2c;border:1px solid #45455e;border-radius:12px;white-space:pre-wrap;line-height:1.6"></div>
 </section>
 
 <section>
@@ -105,6 +106,36 @@ document.getElementById("language").addEventListener("change", function(){
     else el.innerHTML=values[i];
   });
 });
+
+document.getElementById("createButton").addEventListener("click", async function(){
+  const idea = document.getElementById("idea").value.trim();
+  const result = document.getElementById("aiResult");
+  if (!idea) {
+    result.style.display = "block";
+    result.textContent = "Спочатку опиши ідею свого мультсеріалу.";
+    return;
+  }
+  this.disabled = true;
+  this.textContent = "ANIMORA AI працює...";
+  result.style.display = "block";
+  result.textContent = "Створюю відповідь. Зачекай, будь ласка...";
+  try {
+    const response = await fetch("https://animora.mitlevich93.workers.dev/api/chat", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({message: idea})
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || data.message || ("Помилка сервера: " + response.status));
+    result.textContent = data.answer || data.message || "AI не повернув текстову відповідь.";
+  } catch (error) {
+    result.textContent = "Не вдалося підключитися до ANIMORA AI: " + error.message;
+  } finally {
+    this.disabled = false;
+    this.textContent = translations[document.getElementById("language").value][14];
+  }
+});
+
 </script>
 </body>
 </html>

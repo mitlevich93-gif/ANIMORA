@@ -16,6 +16,57 @@ main{max-width:980px;margin:auto;padding:26px 16px 70px}.hero{text-align:center;
 h2{margin:0 0 8px;font-size:24px}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:18px 0}.choice{padding:17px 12px;border:1px solid var(--line);border-radius:13px;background:#ffffff08;color:var(--text);text-align:left;min-height:75px}.choice.selected{border-color:var(--accent);background:#8b5cf633;box-shadow:inset 0 0 0 1px var(--accent)}.choice strong{display:block}.choice span{font-size:12px;color:var(--muted)}
 .actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{border:1px solid var(--line);background:#29263f;color:white;border-radius:10px;padding:12px 18px;cursor:pointer}.btn.primary{background:linear-gradient(135deg,#8b5cf6,#6d3bd1);border-color:#9c7af1;font-weight:700}.btn:disabled{opacity:.55;cursor:wait}.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#11101d;border:1px solid var(--line);border-radius:11px;padding:15px;margin-top:14px;min-height:90px}.status{margin-top:12px;color:#ffe2a6}.field{margin-top:14px}.field label{display:block;font-weight:650;margin:0 0 6px}.field textarea{min-height:135px;resize:vertical}.progress{height:6px;background:#ffffff18;border-radius:9px;overflow:hidden;margin:0 0 18px}.progress>i{display:block;height:100%;width:20%;background:linear-gradient(90deg,#8b5cf6,#c4adff);transition:width .2s}
 @media(max-width:560px){header{padding:12px 14px}.step{font-size:10px;padding:7px 1px}.panel{padding:15px}.actions .btn{flex:1}}
+
+/* ANIMORA landing-page visual layer */
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(16px);max-width:none}
+header .logo{white-space:nowrap}
+header select{width:auto;min-width:132px;padding:9px 11px}
+main{max-width:1120px}
+.hero{position:relative;overflow:hidden;padding:70px 18px 58px;border:1px solid #51406f;border-radius:26px;background:radial-gradient(ellipse at 50% 0%,#7546d755,transparent 58%),linear-gradient(145deg,#211b35,#12111f 75%);box-shadow:0 24px 70px #0005}
+.hero:before,.hero:after{content:"";position:absolute;border:1px solid #b69aff22;border-radius:50%;pointer-events:none}
+.hero:before{width:340px;height:340px;right:-150px;top:-190px}
+.hero:after{width:240px;height:240px;left:-130px;bottom:-170px}
+.hero h1{max-width:850px;margin:0 auto 18px;font-weight:900;letter-spacing:-1.8px}
+.hero p{position:relative;z-index:1}
+.hero .hero-kicker{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid #8f72c866;border-radius:999px;background:#9b7bd51a;color:#d9cbff;font-size:12px;font-weight:800;letter-spacing:1.3px;margin-bottom:18px}
+.hero .hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:26px}
+.hero .hero-actions .btn{min-width:170px}
+.hero .hero-note{margin-top:18px;font-size:12px;color:#a9a1bd}
+.btn{transition:transform .18s ease,border-color .18s ease,filter .18s ease}
+.btn:hover{transform:translateY(-2px);border-color:#b69aff;filter:brightness(1.08)}
+.section{margin:30px 0}
+.section-heading{text-align:center;max-width:720px;margin:0 auto 22px}
+.section-heading .eyebrow{color:#b69aff;font-size:11px;font-weight:850;letter-spacing:2px;text-transform:uppercase}
+.section-heading h2{font-size:clamp(25px,4vw,34px);margin:7px 0}
+.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.feature-card{position:relative;overflow:hidden;min-height:178px;padding:20px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#242039,#171624)}
+.feature-card .feature-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#9b7bd526;border:1px solid #b69aff55;font-size:21px;margin-bottom:14px}
+.feature-card h3{margin:0 0 7px;font-size:17px}
+.feature-card p{margin:0;color:var(--muted);font-size:13px}
+.workflow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.workflow-step{padding:17px 14px;border:1px solid var(--line);border-radius:14px;background:#ffffff06}
+.workflow-step b{display:block;color:#c9b5ff;font-size:12px;letter-spacing:1px;margin-bottom:7px}
+.workflow-step strong{display:block;margin-bottom:5px}
+.workflow-step span{font-size:12px;color:var(--muted)}
+.language-strip{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:16px}
+.language-chip{border:1px solid #51476c;background:#ffffff08;border-radius:999px;padding:7px 12px;font-size:12px;color:#ded5f5}
+.tier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tier{padding:20px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(155deg,#211f33,#151421)}
+.tier.featured{border-color:#9b7bd5;box-shadow:0 0 0 1px #9b7bd533,0 15px 40px #0003}
+.tier .tier-label{font-size:11px;letter-spacing:1.5px;color:#c8b5ff;font-weight:800}
+.tier h3{font-size:22px;margin:7px 0}
+.tier p,.tier li{font-size:13px;color:var(--muted)}
+.tier ul{padding-left:18px;margin:14px 0 0}
+.tier .planned{display:inline-block;margin-top:13px;padding:5px 9px;border-radius:8px;background:#ffffff0c;color:#cfc5e4;font-size:11px}
+.preview-panel{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:center;padding:24px;border:1px solid #594878;border-radius:20px;background:radial-gradient(ellipse at 100% 0%,#714bb533,transparent 50%),#1a1828}
+.preview-art{min-height:190px;border-radius:15px;border:1px solid #7962a5;background:linear-gradient(145deg,#30224c,#171a2c 55%,#34204c);display:grid;place-items:center;position:relative;overflow:hidden}
+.preview-art:before{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:#a78bfa55;filter:blur(35px);top:5px;left:calc(50% - 75px)}
+.preview-art .playmark{position:relative;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:#ffffff18;border:1px solid #ffffff66;font-size:24px;backdrop-filter:blur(8px)}
+.preview-art .art-caption{position:absolute;bottom:12px;left:14px;font-size:11px;color:#e5dcff;letter-spacing:1.5px}
+.footer{margin-top:42px;padding:25px 8px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+@media(max-width:760px){.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.workflow{grid-template-columns:repeat(2,minmax(0,1fr))}.tier-grid{grid-template-columns:1fr}.preview-panel{grid-template-columns:1fr}.hero{padding:52px 15px 42px}}
+@media(max-width:480px){header{gap:7px}header .logo{font-size:20px}header select{min-width:0;max-width:118px;font-size:12px}.hero h1{letter-spacing:-1px}.feature-grid{grid-template-columns:1fr}.feature-card{min-height:0}.workflow-step{padding:14px 11px}}
+
 </style>
 </head>
 <body>
@@ -35,7 +86,45 @@ h2{margin:0 0 8px;font-size:24px}.choices{display:grid;grid-template-columns:rep
   <div id="authStatus" class="status" role="status" aria-live="polite">Для активації потрібно додати конфігурацію Firebase та ввімкнути способи входу в консолі.</div>
 </section>
 <main>
-<section class="hero"><h1>Створи власний <span>мультсеріал</span></h1><p class="muted">Твоя ідея. Твій світ. Твої персонажі. Пройди всі етапи створення серіалу разом з ANIMORA AI.</p><p style="margin-top:22px"><button class="btn primary" id="begin">＋ Створити серіал</button></p></section>
+<section class="hero">
+<div class="hero-kicker">✦ AI ANIMATION STUDIO</div>
+<h1>Твоя історія заслуговує стати <span>аніме</span></h1>
+<p class="muted">Від першої ідеї до власного всесвіту: сюжет, персонажі, сценарії, мови та майбутня анімація — в одному творчому просторі.</p>
+<div class="hero-actions"><button class="btn primary" id="begin">✦ Створити серіал</button><a class="btn" href="#studioFeatures" style="text-decoration:none">Дізнатися більше ↓</a></div>
+<div class="hero-note">ANIMORA · CREATE YOUR UNIVERSE</div>
+</section>
+<section class="section" id="studioFeatures">
+<div class="section-heading"><div class="eyebrow">Твоя творча майстерня</div><h2>Усе для створення власного серіалу</h2><p class="muted">Збирай ідеї, розвивай героїв і готуй історію до виробництва.</p></div>
+<div class="feature-grid">
+<article class="feature-card"><div class="feature-icon">✍️</div><h3>Розумний сценарист</h3><p>Допомагає розробити концепцію, сюжетні повороти, діалоги та серії.</p></article>
+<article class="feature-card"><div class="feature-icon">🧙</div><h3>Світ і персонажі</h3><p>Створюй героїв, характери, здібності, стосунки та цілі всесвіту.</p></article>
+<article class="feature-card"><div class="feature-icon">🎬</div><h3>Анімаційне виробництво</h3><p>Майбутній робочий простір для сцен, руху, монтажу та відеорендерингу.</p></article>
+<article class="feature-card"><div class="feature-icon">🎙️</div><h3>Голоси й озвучення</h3><p>Планування голосів персонажів, діалогів і багатомовного дубляжу.</p></article>
+<article class="feature-card"><div class="feature-icon">🌍</div><h3>Світ без мовних меж</h3><p>Інтерфейс, субтитри й переклад серіалів для міжнародної аудиторії.</p></article>
+<article class="feature-card"><div class="feature-icon">☁️</div><h3>Твоя студія в хмарі</h3><p>Особистий простір для проєктів і синхронізації між пристроями після підключення акаунтів.</p></article>
+</div>
+</section>
+<section class="section">
+<div class="section-heading"><div class="eyebrow">Простий творчий процес</div><h2>Від задуму до готового сценарію</h2></div>
+<div class="workflow">
+<div class="workflow-step"><b>01 / IDEA</b><strong>Обери напрямок</strong><span>Жанр, настрій і головну ідею.</span></div>
+<div class="workflow-step"><b>02 / STORY</b><strong>Побудуй сюжет</strong><span>Світ, конфлікт і розвиток історії.</span></div>
+<div class="workflow-step"><b>03 / CAST</b><strong>Створи героїв</strong><span>Зовнішність, характер і мотивація.</span></div>
+<div class="workflow-step"><b>04 / EPISODE</b><strong>Напиши серію</strong><span>Сцени, діалоги та фінальний гачок.</span></div>
+</div>
+</section>
+<section class="section preview-panel">
+<div><div class="eyebrow" style="color:#c7b1ff;font-size:11px;letter-spacing:2px;font-weight:800">ANIMORA STUDIO</div><h2 style="font-size:29px;margin:8px 0">Один серіал. Багато мов. Одна історія.</h2><p class="muted">Перекладай діалоги, створюй субтитри та готуй дубляж іншими мовами без повторного створення візуальних сцен — ця можливість запланована як частина міжнародної платформи.</p><div class="language-strip"><span class="language-chip">🇺🇦 Українська</span><span class="language-chip">🇬🇧 English</span><span class="language-chip">🇯🇵 日本語</span><span class="language-chip">🇪🇸 Español</span><span class="language-chip">🇩🇪 Deutsch</span><span class="language-chip">+ більше мов</span></div></div>
+<div class="preview-art" aria-label="Декоративне прев’ю студії"><div class="playmark">▶</div><div class="art-caption">YOUR NEXT UNIVERSE</div></div>
+</section>
+<section class="section">
+<div class="section-heading"><div class="eyebrow">Плани платформи</div><h2>Починай із ідеї. Розвивай можливості.</h2><p class="muted">Мовна підтримка задумана для всіх планів. Відмінності — у лімітах генерації, можливостях анімації та пріоритеті обробки.</p></div>
+<div class="tier-grid">
+<article class="tier"><div class="tier-label">START</div><h3>Початковий</h3><p>Для перших історій та знайомства зі студією.</p><ul><li>Створення сюжетів і персонажів</li><li>Базові ліміти генерації</li><li>Мультимовний інтерфейс</li></ul><span class="planned">План підписки · готується</span></article>
+<article class="tier featured"><div class="tier-label">CREATOR</div><h3>Творець</h3><p>Для авторів, які регулярно розвивають власні серіали.</p><ul><li>Розширені ліміти генерації</li><li>Більше інструментів для сцен</li><li>Підготовка озвучення й субтитрів</li></ul><span class="planned">План підписки · готується</span></article>
+<article class="tier"><div class="tier-label">STUDIO</div><h3>Студія</h3><p>Для масштабних проєктів і командної роботи.</p><ul><li>Вищі ліміти та пріоритет обробки</li><li>Розширені можливості анімації</li><li>Інструменти для великих серіалів</li></ul><span class="planned">План підписки · готується</span></article>
+</div>
+</section>
 <section id="wizard" class="panel hidden">
 <div class="progress"><i id="progressBar"></i></div>
 <div class="steps"><div class="step active" data-step="0">1. Тема</div><div class="step" data-step="1">2. Сюжет</div><div class="step" data-step="2">3. Герої</div><div class="step" data-step="3">4. Сценарій</div><div class="step" data-step="4">5. Результат</div></div>
@@ -64,6 +153,7 @@ h2{margin:0 0 8px;font-size:24px}.choices{display:grid;grid-template-columns:rep
 <div class="actions" id="navActions"><button class="btn" id="back">← Назад</button><button class="btn primary" id="next">Далі →</button></div>
 </section>
 </main>
+<footer class="footer"><span><strong style="color:#c4adff;letter-spacing:1.5px">ANIMORA</strong> · Create Your Universe</span><span>Твоя історія. Твій світ. Твої правила.</span><span>© 2026 ANIMORA</span></footer>
 <script>
 (()=>{
 'use strict';

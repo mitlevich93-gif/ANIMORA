@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANIMORA — Create Your Universe</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10101c;color:#fff;font-family:Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 7%;border-bottom:1px solid #292940}
+.logo{font-size:27px;font-weight:900;color:#a78bfa;letter-spacing:2px}
+select,button,textarea{font:inherit}
+select{background:#24243a;color:white;border:1px solid #555;padding:10px;border-radius:9px}
+.hero{text-align:center;padding:85px 20px 65px;background:radial-gradient(ellipse at top,#38205f,#10101c 70%)}
+h1{font-size:clamp(38px,7vw,70px);margin:0 0 18px}
+h1 span{color:#b69aff}
+.hero p{color:#c5c2d6;font-size:18px;max-width:650px;margin:0 auto 30px;line-height:1.6}
+.button{background:#9063ed;color:white;border:0;border-radius:10px;padding:15px 25px;font-weight:bold;cursor:pointer}
+section{padding:55px 7%;max-width:1100px;margin:auto}
+h2{text-align:center;font-size:32px;margin-bottom:30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:#1b1b2c;border:1px solid #35354d;border-radius:16px;padding:24px}
+.card h3{color:#c3a8ff}
+.card p{color:#c5c2d6;line-height:1.5}
+.price{font-size:32px;font-weight:bold;margin:15px 0}
+textarea{width:100%;min-height:120px;background:#1b1b2c;color:white;border:1px solid #45455e;border-radius:12px;padding:15px;resize:vertical}
+.center{text-align:center}
+footer{text-align:center;padding:30px;color:#888;border-top:1px solid #292940}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">ANIMORA</div>
+  <select id="language" aria-label="Language">
+    <option value="uk">🇺🇦 Українська</option>
+    <option value="en">🇬🇧 English</option>
+    <option value="pl">🇵🇱 Polski</option>
+    <option value="es">🇪🇸 Español</option>
+    <option value="de">🇩🇪 Deutsch</option>
+    <option value="ja">🇯🇵 日本語</option>
+  </select>
+</header>
+
+<div class="hero">
+  <h1 id="title">Створи власний <span>мультсеріал</span></h1>
+  <p id="subtitle">Твоя ідея. Твій світ. Твої персонажі. Перетвори свою фантазію на мультсеріал за допомогою штучного інтелекту.</p>
+  <button class="button" onclick="document.getElementById('create').scrollIntoView({behavior:'smooth'})" id="start">Почати створення</button>
+</div>
+
+<section>
+  <h2 id="featuresTitle">Можливості ANIMORA</h2>
+  <div class="grid">
+    <div class="card"><h3 id="f1">🎬 Створення серіалів</h3><p id="d1">Створюй власні історії, персонажів та цілі сезони.</p></div>
+    <div class="card"><h3 id="f2">🌍 Багато мов</h3><p id="d2">Переклад, озвучення та субтитри для глядачів у різних країнах.</p></div>
+    <div class="card"><h3 id="f3">🎨 Різні стилі</h3><p id="d3">Аніме, мультфільми, 3D та інші візуальні стилі.</p></div>
+    <div class="card"><h3 id="f4">📦 Експорт</h3><p id="d4">Завантаження серій у MP4 та цілих сезонів у ZIP.</p></div>
+  </div>
+</section>
+
+<section id="create">
+  <h2 id="createTitle">Твоя історія починається тут</h2>
+  <textarea id="idea" placeholder="Опиши ідею свого мультсеріалу..."></textarea>
+  <p class="center"><button class="button" onclick="alert('Це демонстраційна версія. Генерацію ШІ підключимо на наступному етапі.')" id="createButton">Створити мультсеріал</button></p>
+</section>
+
+<section>
+  <h2 id="plansTitle">Обери свій тариф</h2>
+  <div class="grid">
+    <div class="card">
+      <h3 id="free">FREE / BETA</h3>
+      <div class="price">€0</div>
+      <p id="freeDesc">Пробний проєкт, щоб познайомитися з ANIMORA.</p>
+    </div>
+    <div class="card">
+      <h3>PREMIUM</h3>
+      <div class="price">€5 <small>/ month</small></div>
+      <p id="premiumDesc">Повне створення серій, анімація та експорт.</p>
+    </div>
+    <div class="card">
+      <h3>SUPER PREMIUM</h3>
+      <div class="price">€10 <small>/ month</small></div>
+      <p id="superDesc">Усі можливості Premium та пріоритетна генерація.</p>
+    </div>
+  </div>
+</section>
+
+<footer>© 2026 ANIMORA — Create Your Universe</footer>
+
+<script>
+const translations = {
+uk: ["Створи власний <span>мультсеріал</span>","Твоя ідея. Твій світ. Твої персонажі. Перетвори свою фантазію на мультсеріал за допомогою штучного інтелекту.","Почати створення","Можливості ANIMORA","🎬 Створення серіалів","Створюй власні історії, персонажів та цілі сезони.","🌍 Багато мов","Переклад, озвучення та субтитри для глядачів у різних країнах.","🎨 Різні стилі","Аніме, мультфільми, 3D та інші візуальні стилі.","📦 Експорт","Завантаження серій у MP4 та цілих сезонів у ZIP.","Твоя історія починається тут","Опиши ідею свого мультсеріалу...","Створити мультсеріал","Обери свій тариф","Пробний проєкт, щоб познайомитися з ANIMORA.","Повне створення серій, анімація та експорт.","Усі можливості Premium та пріоритетна генерація."],
+en: ["Create your own <span>animated series</span>","Your idea. Your world. Your characters. Turn your imagination into an animated series with AI.","Start creating","ANIMORA features","🎬 Series creation","Create your own stories, characters and entire seasons.","🌍 Multiple languages","Translations, voice dubbing and subtitles for audiences worldwide.","🎨 Different styles","Anime, cartoons, 3D and other visual styles.","📦 Export","Download episodes as MP4 and entire seasons as ZIP.","Your story starts here","Describe your animated series idea...","Create series","Choose your plan","A trial project to discover ANIMORA.","Full episode creation, animation and export.","Everything in Premium plus priority generation."],
+pl: ["Stwórz własny <span>serial animowany</span>","Twój pomysł. Twój świat. Twoi bohaterowie. Zamień wyobraźnię w serial animowany dzięki AI.","Zacznij tworzyć","Możliwości ANIMORA","🎬 Tworzenie seriali","Twórz własne historie, postacie i całe sezony.","🌍 Wiele języków","Tłumaczenia, dubbing i napisy dla widzów na całym świecie.","🎨 Różne style","Anime, kreskówki, 3D i inne style wizualne.","📦 Eksport","Pobieraj odcinki MP4 i całe sezony ZIP.","Twoja historia zaczyna się tutaj","Opisz pomysł na swój serial...","Utwórz serial","Wybierz plan","Projekt próbny, aby poznać ANIMORA.","Pełne tworzenie odcinków, animacja i eksport.","Wszystko z Premium oraz priorytetowe generowanie."],
+es: ["Crea tu propia <span>serie animada</span>","Tu idea. Tu mundo. Tus personajes. Convierte tu imaginación en una serie animada con IA.","Empezar a crear","Funciones de ANIMORA","🎬 Creación de series","Crea tus propias historias, personajes y temporadas completas.","🌍 Varios idiomas","Traducción, doblaje y subtítulos para espectadores de todo el mundo.","🎨 Diferentes estilos","Anime, dibujos animados, 3D y otros estilos visuales.","📦 Exportación","Descarga episodios en MP4 y temporadas completas en ZIP.","Tu historia empieza aquí","Describe la idea de tu serie...","Crear serie","Elige tu plan","Un proyecto de prueba para conocer ANIMORA.","Creación completa de episodios, animación y exportación.","Todo Premium y generación prioritaria."],
+de: ["Erstelle deine eigene <span>Animationsserie</span>","Deine Idee. Deine Welt. Deine Figuren. Verwandle deine Fantasie mit KI in eine Animationsserie.","Jetzt starten","ANIMORA Funktionen","🎬 Serien erstellen","Erstelle eigene Geschichten, Figuren und ganze Staffeln.","🌍 Viele Sprachen","Übersetzung, Synchronisation und Untertitel für Zuschauer weltweit.","🎨 Verschiedene Stile","Anime, Cartoons, 3D und andere visuelle Stile.","📦 Export","Lade Folgen als MP4 und ganze Staffeln als ZIP herunter.","Deine Geschichte beginnt hier","Beschreibe deine Serienidee...","Serie erstellen","Wähle deinen Tarif","Ein Testprojekt zum Kennenlernen von ANIMORA.","Vollständige Episodenerstellung, Animation und Export.","Alles aus Premium plus bevorzugte Generierung."],
+ja: ["自分だけの<span>アニメシリーズ</span>を作ろう","あなたのアイデア、世界、キャラクター。AIで想像をアニメシリーズに変えよう。","制作を始める","ANIMORAの機能","🎬 シリーズ制作","オリジナルの物語、キャラクター、シーズンを作成。","🌍 多言語対応","世界中の視聴者向けの翻訳、吹き替え、字幕。","🎨 多彩なスタイル","アニメ、カートゥーン、3Dなど。","📦 エクスポート","エピソードをMP4、シーズン全体をZIPで保存。","物語はここから始まる","シリーズのアイデアを入力...","シリーズを作成","プランを選択","ANIMORAを試すための体験プロジェクト。","エピソード制作、アニメーション、エクスポート。","Premiumの全機能と優先生成。"]
+};
+const ids = ["title","subtitle","start","featuresTitle","f1","d1","f2","d2","f3","d3","f4","d4","createTitle","idea","createButton","plansTitle","freeDesc","premiumDesc","superDesc"];
+document.getElementById("language").addEventListener("change", function(){
+  const values = translations[this.value];
+  ids.forEach((id,i)=>{
+    const el = document.getElementById(id);
+    if(id==="idea") el.placeholder=values[i];
+    else el.innerHTML=values[i];
+  });
+});
+</script>
+</body>
+</html>

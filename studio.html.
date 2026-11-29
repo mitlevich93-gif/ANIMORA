@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANIMORA Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10101c;color:white;font-family:Arial,sans-serif}
+header{padding:20px;background:#19192b;border-bottom:1px solid #35354b}
+.logo{font-size:25px;font-weight:bold;color:#b69aff}
+main{max-width:850px;margin:auto;padding:25px 18px}
+h1{font-size:32px}
+p{color:#bbb}
+.card{background:#1d1d30;padding:20px;border-radius:15px;margin:20px 0;border:1px solid #383850}
+label{display:block;margin:15px 0 8px}
+textarea,select,input{width:100%;padding:13px;border-radius:9px;border:1px solid #555;background:#111122;color:white}
+textarea{height:120px;resize:vertical}
+button{background:#9063ed;color:white;border:0;border-radius:9px;padding:14px 20px;font-weight:bold;cursor:pointer;margin-top:15px}
+.episode{padding:13px;margin:9px 0;background:#292940;border-radius:9px}
+.small{font-size:13px;color:#aaa}
+a{color:#c5a7ff}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">ANIMORA STUDIO</div>
+<p>Твоя історія. Твій мультсеріал.</p>
+</header>
+
+<main>
+<h1>Створення мультсеріалу 🎬</h1>
+<p>Опиши свою ідею та налаштуй майбутній серіал.</p>
+
+<div class="card">
+<label>Назва мультсеріалу</label>
+<input id="name" placeholder="Наприклад: Таємниця іншого світу">
+
+<label>Ідея та сюжет</label>
+<textarea id="idea" placeholder="Опиши головного героя, світ та події..."></textarea>
+
+<label>Стиль анімації</label>
+<select id="style">
+<option>Аніме</option>
+<option>Класичний мультфільм</option>
+<option>3D анімація</option>
+<option>Фентезі</option>
+<option>Наукова фантастика</option>
+<option>Інший стиль</option>
+</select>
+
+<label>Мова мультсеріалу</label>
+<select id="language">
+<option>Українська</option>
+<option>English</option>
+<option>Polski</option>
+<option>Español</option>
+<option>Deutsch</option>
+<option>日本語</option>
+<option>Русский</option>
+</select>
+
+<label>Тривалість серії</label>
+<select id="duration">
+<option>1 хвилина</option>
+<option selected>2 хвилини</option>
+<option>3 хвилини</option>
+</select>
+
+<button onclick="createProject()">Створити проєкт</button>
+<p class="small" id="status"></p>
+</div>
+
+<div class="card" id="result" style="display:none">
+<h2 id="seriesName"></h2>
+<p id="details"></p>
+<h3>Перший сезон — 12 серій</h3>
+<div id="episodes"></div>
+</div>
+
+<p><a href="index.html">← Повернутися на головну</a></p>
+</main>
+
+<script>
+function createProject(){
+const name=document.getElementById('name').value.trim();
+const idea=document.getElementById('idea').value.trim();
+if(!name||!idea){
+document.getElementById('status').textContent='Заповни назву та ідею мультсеріалу.';
+return;
+}
+document.getElementById('seriesName').textContent=name;
+document.getElementById('details').textContent=
+'Стиль: '+document.getElementById('style').value+
+' | Мова: '+document.getElementById('language').value+
+' | Тривалість: '+document.getElementById('duration').value+
+' | Ідея: '+idea;
+const list=document.getElementById('episodes');
+list.innerHTML='';
+for(let i=1;i<=12;i++){
+const item=document.createElement('div');
+item.className='episode';
+item.textContent='Серія '+i+' — Очікує створення';
+list.appendChild(item);
+}
+document.getElementById('result').style.display='block';
+document.getElementById('status').textContent='Демонстраційний проєкт створено!';
+document.getElementById('result').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>

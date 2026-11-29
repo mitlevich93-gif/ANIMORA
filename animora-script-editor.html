@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11101d">
+<title>ANIMORA — Редактор сценаріїв</title>
+<style>
+:root{color-scheme:dark;--bg:#10101c;--line:#393650;--text:#f7f4ff;--muted:#b8b2ca;--accent:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#38235c 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 system-ui,Arial,sans-serif}
+header{padding:14px 18px;border-bottom:1px solid var(--line);background:#11101dee;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-size:21px;font-weight:900;letter-spacing:2px;color:#c4adff}.wrap{max-width:900px;margin:auto;padding:24px 16px 60px}
+.panel{background:linear-gradient(145deg,#211f33,#191827);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+h1{font-size:clamp(28px,6vw,42px);margin:10px 0}.muted,.small{color:var(--muted)}.small{font-size:12px}
+label{display:block;margin:12px 0 5px;font-weight:650}select,textarea,button{font:inherit}
+select,textarea{width:100%;padding:11px;border:1px solid #514b69;border-radius:9px;background:#11101d;color:var(--text)}
+textarea{min-height:300px;resize:vertical;line-height:1.6}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+button{cursor:pointer;border:1px solid var(--line);background:#28253e;color:var(--text);border-radius:10px;padding:10px 14px}
+.primary{background:linear-gradient(135deg,#8b5cf6,#6d3bd1);border-color:#9c7af1}
+.notice{padding:12px;background:#ffd47912;border:1px solid #8b6d36;color:#ffe2a6;border-radius:11px}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><a class="brand" href="./" style="text-decoration:none">ANIMORA</a><span class="small">SCRIPT EDITOR · BETA</span></header>
+<main class="wrap">
+<p class="small">CREATE YOUR UNIVERSE</p>
+<h1>Редактор сценаріїв</h1>
+<p class="muted">Пиши сцени, дії та діалоги для кожної серії. Редактор використовує ті самі локальні дані, що й ANIMORA Creator Studio на цьому пристрої та в цьому браузері.</p>
+<section class="panel">
+<div class="row">
+<div><label for="project">Мультсеріал</label><select id="project"></select></div>
+<div><label for="episode">Серія</label><select id="episode"></select></div>
+</div>
+<label for="script">Сценарій серії</label>
+<textarea id="script" placeholder="СЦЕНА 1 — МІСЦЕ, ЧАС&#10;Опиши локацію та те, що відбувається.&#10;&#10;ПЕРСОНАЖ: Напиши репліку героя.&#10;ДІЯ: Опиши рух або дію в кадрі."></textarea>
+<label for="character">Вставити персонажа</label>
+<select id="character"></select>
+<div class="actions">
+<button id="insert">＋ Вставити ім’я</button>
+<button id="template">Додати шаблон сцени</button>
+<button class="primary" id="save">Зберегти сценарій</button>
+</div>
+<p id="status" class="small" role="status"></p>
+</section>
+<p class="notice">Важливо: сценарії зберігаються в пам’яті браузера цього пристрою. Це редактор тексту, не AI-генератор відео. Для синхронізації між пристроями знадобиться сервер.</p>
+<p><a href="./animora-studio-beta.html" style="color:#c4adff">← Повернутися до Creator Studio</a></p>
+</main>
+<script>
+(()=>{'use strict';
+const KEY='animora_studio_beta_v2', $=id=>document.getElementById(id);
+let db={projects:[],characters:[]};
+try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&Array.isArray(x.projects)&&Array.isArray(x.characters))db=x}catch(e){}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db))}
+function selected(){const p=db.projects.find(x=>x.id===$('project').value);const ep=p?.episodes?.find(x=>x.id===$('episode').value);return {p,ep}}
+function loadScript(){const {ep}=selected();$('script').value=ep?.script||'';$('status').textContent=ep?'Сценарій завантажено.':'Створи серіал і серію у Creator Studio.'}
+function refresh(){const ps=$('project'),es=$('episode'),oldP=ps.value,oldE=es.value;ps.replaceChildren();db.projects.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name;ps.append(o)});if(db.projects.some(p=>p.id===oldP))ps.value=oldP;const p=db.projects.find(x=>x.id===ps.value)||db.projects[0];es.replaceChildren();(p?.episodes||[]).forEach((ep,i)=>{const o=document.createElement('option');o.value=ep.id;o.textContent=(i+1)+'. '+ep.title;es.append(o)});if((p?.episodes||[]).some(ep=>ep.id===oldE))es.value=oldE;const cs=$('character');cs.replaceChildren();db.characters.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;cs.append(o)});loadScript()}
+$('project').addEventListener('change',refresh);$('episode').addEventListener('change',loadScript);
+$('save').addEventListener('click',()=>{const {ep}=selected();if(!ep){$('status').textContent='Немає серії для збереження. Спочатку створи серіал у Creator Studio.';return}ep.script=$('script').value;persist();$('status').textContent='Сценарій збережено!'});
+$('insert').addEventListener('click',()=>{const c=db.characters.find(x=>x.id===$('character').value);if(!c){$('status').textContent='Спочатку додай персонажа у Creator Studio.';return}const t=$('script');t.value+=(t.value&&!t.value.endsWith('\n')?'\n':'')+c.name+': ';t.focus()});
+$('template').addEventListener('click',()=>{const t=$('script');t.value+='\n\nСЦЕНА 1 — МІСЦЕ, ЧАС\nОпис локації та того, що відбувається.\n\nПЕРСОНАЖ: Репліка персонажа.\nДІЯ: Що персонаж робить у кадрі.\n';t.focus()});
+refresh();
+})();
+</script></body></html>

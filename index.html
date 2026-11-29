@@ -1,141 +1,65 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="uk">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10101c">
 <title>ANIMORA — Create Your Universe</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#10101c;color:#fff;font-family:Arial,sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;padding:20px 7%;border-bottom:1px solid #292940}
-.logo{font-size:27px;font-weight:900;color:#a78bfa;letter-spacing:2px}
-select,button,textarea{font:inherit}
-select{background:#24243a;color:white;border:1px solid #555;padding:10px;border-radius:9px}
-.hero{text-align:center;padding:85px 20px 65px;background:radial-gradient(ellipse at top,#38205f,#10101c 70%)}
-h1{font-size:clamp(38px,7vw,70px);margin:0 0 18px}
-h1 span{color:#b69aff}
-.hero p{color:#c5c2d6;font-size:18px;max-width:650px;margin:0 auto 30px;line-height:1.6}
-.button{background:#9063ed;color:white;border:0;border-radius:10px;padding:15px 25px;font-weight:bold;cursor:pointer}
-section{padding:55px 7%;max-width:1100px;margin:auto}
-h2{text-align:center;font-size:32px;margin-bottom:30px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.card{background:#1b1b2c;border:1px solid #35354d;border-radius:16px;padding:24px}
-.card h3{color:#c3a8ff}
-.card p{color:#c5c2d6;line-height:1.5}
-.price{font-size:32px;font-weight:bold;margin:15px 0}
-textarea{width:100%;min-height:120px;background:#1b1b2c;color:white;border:1px solid #45455e;border-radius:12px;padding:15px;resize:vertical}
-.center{text-align:center}
-footer{text-align:center;padding:30px;color:#888;border-top:1px solid #292940}
+:root{color-scheme:dark;--bg:#10101c;--panel:#1d1b2e;--line:#403958;--text:#f7f4ff;--muted:#bbb4ce;--accent:#a78bfa;--accent2:#7546d7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#39245e 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.55 system-ui,Arial,sans-serif}
+header{padding:15px max(16px,calc((100% - 980px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;background:#11101de8}
+.logo{font-weight:950;letter-spacing:2px;color:#c4adff;font-size:24px}select,textarea,input,button{font:inherit}
+select,textarea,input{width:100%;padding:12px;border:1px solid #514b69;border-radius:10px;background:#11101d;color:var(--text)}
+main{max-width:980px;margin:auto;padding:26px 16px 70px}.hero{text-align:center;padding:38px 10px 26px}.hero h1{font-size:clamp(34px,7vw,58px);line-height:1.08;margin:0 0 14px}.hero h1 span{color:#b69aff}.muted,.small{color:var(--muted)}.hero p{max-width:680px;margin:auto}
+.panel{background:linear-gradient(145deg,#211f33,#191827);border:1px solid var(--line);border-radius:17px;padding:20px;margin:14px 0;box-shadow:0 12px 35px #0002}
+.hidden{display:none!important}.steps{display:flex;gap:7px;margin:0 0 18px}.step{flex:1;text-align:center;padding:9px 3px;border:1px solid var(--line);border-radius:9px;color:var(--muted);font-size:12px}.step.active{background:#7650bd55;color:white;border-color:var(--accent)}.step.done{color:#a9f2d2;border-color:#367e63}
+h2{margin:0 0 8px;font-size:24px}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:18px 0}.choice{padding:17px 12px;border:1px solid var(--line);border-radius:13px;background:#ffffff08;color:var(--text);text-align:left;min-height:75px}.choice.selected{border-color:var(--accent);background:#8b5cf633;box-shadow:inset 0 0 0 1px var(--accent)}.choice strong{display:block}.choice span{font-size:12px;color:var(--muted)}
+.actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{border:1px solid var(--line);background:#29263f;color:white;border-radius:10px;padding:12px 18px;cursor:pointer}.btn.primary{background:linear-gradient(135deg,#8b5cf6,#6d3bd1);border-color:#9c7af1;font-weight:700}.btn:disabled{opacity:.55;cursor:wait}.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#11101d;border:1px solid var(--line);border-radius:11px;padding:15px;margin-top:14px;min-height:90px}.status{margin-top:12px;color:#ffe2a6}.field{margin-top:14px}.field label{display:block;font-weight:650;margin:0 0 6px}.field textarea{min-height:135px;resize:vertical}.progress{height:6px;background:#ffffff18;border-radius:9px;overflow:hidden;margin:0 0 18px}.progress>i{display:block;height:100%;width:20%;background:linear-gradient(90deg,#8b5cf6,#c4adff);transition:width .2s}
+@media(max-width:560px){header{padding:12px 14px}.step{font-size:10px;padding:7px 1px}.panel{padding:15px}.actions .btn{flex:1}}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">ANIMORA</div>
-  <select id="language" aria-label="Language">
-    <option value="uk">🇺🇦 Українська</option>
-    <option value="en">🇬🇧 English</option>
-    <option value="pl">🇵🇱 Polski</option>
-    <option value="es">🇪🇸 Español</option>
-    <option value="de">🇩🇪 Deutsch</option>
-    <option value="ja">🇯🇵 日本語</option>
-  </select>
-</header>
-
-<div class="hero">
-  <h1 id="title">Створи власний <span>мультсеріал</span></h1>
-  <p id="subtitle">Твоя ідея. Твій світ. Твої персонажі. Перетвори свою фантазію на мультсеріал за допомогою штучного інтелекту.</p>
-  <button class="button" onclick="document.getElementById('create').scrollIntoView({behavior:'smooth'})" id="start">Почати створення</button>
-</div>
-
-<section>
-  <h2 id="featuresTitle">Можливості ANIMORA</h2>
-  <div class="grid">
-    <div class="card"><h3 id="f1">🎬 Створення серіалів</h3><p id="d1">Створюй власні історії, персонажів та цілі сезони.</p></div>
-    <div class="card"><h3 id="f2">🌍 Багато мов</h3><p id="d2">Переклад, озвучення та субтитри для глядачів у різних країнах.</p></div>
-    <div class="card"><h3 id="f3">🎨 Різні стилі</h3><p id="d3">Аніме, мультфільми, 3D та інші візуальні стилі.</p></div>
-    <div class="card"><h3 id="f4">📦 Експорт</h3><p id="d4">Завантаження серій у MP4 та цілих сезонів у ZIP.</p></div>
-  </div>
+<header><div class="logo">ANIMORA</div><select id="language" aria-label="Мова"><option value="uk">🇺🇦 Українська</option><option value="en">🇬🇧 English</option><option value="pl">🇵🇱 Polski</option><option value="es">🇪🇸 Español</option><option value="de">🇩🇪 Deutsch</option><option value="ja">🇯🇵 日本語</option></select></header>
+<main>
+<section class="hero"><h1>Створи власний <span>мультсеріал</span></h1><p class="muted">Твоя ідея. Твій світ. Твої персонажі. Пройди всі етапи створення серіалу разом з ANIMORA AI.</p><p style="margin-top:22px"><button class="btn primary" id="begin">＋ Створити серіал</button></p></section>
+<section id="wizard" class="panel hidden">
+<div class="progress"><i id="progressBar"></i></div>
+<div class="steps"><div class="step active" data-step="0">1. Тема</div><div class="step" data-step="1">2. Сюжет</div><div class="step" data-step="2">3. Герої</div><div class="step" data-step="3">4. Сценарій</div><div class="step" data-step="4">5. Результат</div></div>
+<div id="stage0"><h2>Обери тему серіалу</h2><p class="muted">Вибери напрямок, з якого почнемо створення твого всесвіту.</p><div class="choices" id="themes">
+<button class="choice" data-theme="Аніме та пригоди"><strong>⚔️ Аніме</strong><span>Пригоди, битви, розвиток</span></button>
+<button class="choice" data-theme="Фентезі та магія"><strong>🪄 Фентезі</strong><span>Магія, світи, легенди</span></button>
+<button class="choice" data-theme="Наукова фантастика"><strong>🚀 Фантастика</strong><span>Космос, технології</span></button>
+<button class="choice" data-theme="Комедія"><strong>😂 Комедія</strong><span>Гумор та пригоди</span></button>
+<button class="choice" data-theme="Драма та пригоди"><strong>🎭 Драма</strong><span>Емоції та вибір</span></button>
+<button class="choice" data-theme="Жахи та містика"><strong>🌙 Містика</strong><span>Таємниці та небезпека</span></button>
+</div><div class="field"><label for="seriesName">Назва (необов'язково)</label><input id="seriesName" placeholder="Наприклад: За межами світів"></div><div class="field"><label for="extraIdea">Додаткова задумка (необов'язково)</label><textarea id="extraIdea" placeholder="Що важливо врахувати у твоєму серіалі?"></textarea></div></div>
+<div id="stage1" class="hidden"><h2>Сюжет серіалу</h2><p class="muted">ANIMORA AI підготує концепцію, світ і головний конфлікт. Ти зможеш відредагувати результат.</p><div id="storyResult" class="result">Натисни «Згенерувати сюжет».</div><div class="field"><label for="storyEdit">Твій сюжет</label><textarea id="storyEdit" placeholder="Тут з'явиться сюжет, його можна змінити..."></textarea></div><button class="btn" id="generateStory">✦ Згенерувати сюжет</button></div>
+<div id="stage2" class="hidden"><h2>Головні персонажі</h2><p class="muted">Створи героїв, їхній характер, зовнішність і мотивацію.</p><div id="charactersResult" class="result">Натисни «Створити персонажів».</div><div class="field"><label for="charactersEdit">Персонажі</label><textarea id="charactersEdit" placeholder="Описи персонажів..."></textarea></div><button class="btn" id="generateCharacters">✦ Створити персонажів</button></div>
+<div id="stage3" class="hidden"><h2>Сценарій першої серії</h2><p class="muted">Підготуй першу серію з діалогами та описом сцен.</p><div id="scriptResult" class="result">Натисни «Створити сценарій».</div><div class="field"><label for="scriptEdit">Сценарій</label><textarea id="scriptEdit" placeholder="Сценарій першої серії..."></textarea></div><button class="btn" id="generateScript">✦ Створити сценарій</button></div>
+<div id="stage4" class="hidden"><h2>Твій серіал готовий до наступного етапу</h2><p class="muted">Перевір матеріали. Вони збережені в цьому браузері.</p><div id="finalResult" class="result"></div><div class="actions"><button class="btn" id="downloadProject">Завантажити проєкт (.json)</button><button class="btn primary" id="restart">Створити ще один</button></div></div>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<div class="actions" id="navActions"><button class="btn" id="back">← Назад</button><button class="btn primary" id="next">Далі →</button></div>
 </section>
-
-<section id="create">
-  <h2 id="createTitle">Твоя історія починається тут</h2>
-  <textarea id="idea" placeholder="Опиши ідею свого мультсеріалу..."></textarea>
-  <p class="center"><button class="button" id="createButton">Створити мультсеріал</button></p>
-  <div id="aiResult" role="status" aria-live="polite" style="display:none;margin-top:22px;padding:20px;background:#1b1b2c;border:1px solid #45455e;border-radius:12px;white-space:pre-wrap;line-height:1.6"></div>
-</section>
-
-<section>
-  <h2 id="plansTitle">Обери свій тариф</h2>
-  <div class="grid">
-    <div class="card">
-      <h3 id="free">FREE / BETA</h3>
-      <div class="price">€0</div>
-      <p id="freeDesc">Пробний проєкт, щоб познайомитися з ANIMORA.</p>
-    </div>
-    <div class="card">
-      <h3>PREMIUM</h3>
-      <div class="price">€5 <small>/ month</small></div>
-      <p id="premiumDesc">Повне створення серій, анімація та експорт.</p>
-    </div>
-    <div class="card">
-      <h3>SUPER PREMIUM</h3>
-      <div class="price">€10 <small>/ month</small></div>
-      <p id="superDesc">Усі можливості Premium та пріоритетна генерація.</p>
-    </div>
-  </div>
-</section>
-
-<footer>© 2026 ANIMORA — Create Your Universe</footer>
-
+</main>
 <script>
-const translations = {
-uk: ["Створи власний <span>мультсеріал</span>","Твоя ідея. Твій світ. Твої персонажі. Перетвори свою фантазію на мультсеріал за допомогою штучного інтелекту.","Почати створення","Можливості ANIMORA","🎬 Створення серіалів","Створюй власні історії, персонажів та цілі сезони.","🌍 Багато мов","Переклад, озвучення та субтитри для глядачів у різних країнах.","🎨 Різні стилі","Аніме, мультфільми, 3D та інші візуальні стилі.","📦 Експорт","Завантаження серій у MP4 та цілих сезонів у ZIP.","Твоя історія починається тут","Опиши ідею свого мультсеріалу...","Створити мультсеріал","Обери свій тариф","Пробний проєкт, щоб познайомитися з ANIMORA.","Повне створення серій, анімація та експорт.","Усі можливості Premium та пріоритетна генерація."],
-en: ["Create your own <span>animated series</span>","Your idea. Your world. Your characters. Turn your imagination into an animated series with AI.","Start creating","ANIMORA features","🎬 Series creation","Create your own stories, characters and entire seasons.","🌍 Multiple languages","Translations, voice dubbing and subtitles for audiences worldwide.","🎨 Different styles","Anime, cartoons, 3D and other visual styles.","📦 Export","Download episodes as MP4 and entire seasons as ZIP.","Your story starts here","Describe your animated series idea...","Create series","Choose your plan","A trial project to discover ANIMORA.","Full episode creation, animation and export.","Everything in Premium plus priority generation."],
-pl: ["Stwórz własny <span>serial animowany</span>","Twój pomysł. Twój świat. Twoi bohaterowie. Zamień wyobraźnię w serial animowany dzięki AI.","Zacznij tworzyć","Możliwości ANIMORA","🎬 Tworzenie seriali","Twórz własne historie, postacie i całe sezony.","🌍 Wiele języków","Tłumaczenia, dubbing i napisy dla widzów na całym świecie.","🎨 Różne style","Anime, kreskówki, 3D i inne style wizualne.","📦 Eksport","Pobieraj odcinki MP4 i całe sezony ZIP.","Twoja historia zaczyna się tutaj","Opisz pomysł na swój serial...","Utwórz serial","Wybierz plan","Projekt próbny, aby poznać ANIMORA.","Pełne tworzenie odcinków, animacja i eksport.","Wszystko z Premium oraz priorytetowe generowanie."],
-es: ["Crea tu propia <span>serie animada</span>","Tu idea. Tu mundo. Tus personajes. Convierte tu imaginación en una serie animada con IA.","Empezar a crear","Funciones de ANIMORA","🎬 Creación de series","Crea tus propias historias, personajes y temporadas completas.","🌍 Varios idiomas","Traducción, doblaje y subtítulos para espectadores de todo el mundo.","🎨 Diferentes estilos","Anime, dibujos animados, 3D y otros estilos visuales.","📦 Exportación","Descarga episodios en MP4 y temporadas completas en ZIP.","Tu historia empieza aquí","Describe la idea de tu serie...","Crear serie","Elige tu plan","Un proyecto de prueba para conocer ANIMORA.","Creación completa de episodios, animación y exportación.","Todo Premium y generación prioritaria."],
-de: ["Erstelle deine eigene <span>Animationsserie</span>","Deine Idee. Deine Welt. Deine Figuren. Verwandle deine Fantasie mit KI in eine Animationsserie.","Jetzt starten","ANIMORA Funktionen","🎬 Serien erstellen","Erstelle eigene Geschichten, Figuren und ganze Staffeln.","🌍 Viele Sprachen","Übersetzung, Synchronisation und Untertitel für Zuschauer weltweit.","🎨 Verschiedene Stile","Anime, Cartoons, 3D und andere visuelle Stile.","📦 Export","Lade Folgen als MP4 und ganze Staffeln als ZIP herunter.","Deine Geschichte beginnt hier","Beschreibe deine Serienidee...","Serie erstellen","Wähle deinen Tarif","Ein Testprojekt zum Kennenlernen von ANIMORA.","Vollständige Episodenerstellung, Animation und Export.","Alles aus Premium plus bevorzugte Generierung."],
-ja: ["自分だけの<span>アニメシリーズ</span>を作ろう","あなたのアイデア、世界、キャラクター。AIで想像をアニメシリーズに変えよう。","制作を始める","ANIMORAの機能","🎬 シリーズ制作","オリジナルの物語、キャラクター、シーズンを作成。","🌍 多言語対応","世界中の視聴者向けの翻訳、吹き替え、字幕。","🎨 多彩なスタイル","アニメ、カートゥーン、3Dなど。","📦 エクスポート","エピソードをMP4、シーズン全体をZIPで保存。","物語はここから始まる","シリーズのアイデアを入力...","シリーズを作成","プランを選択","ANIMORAを試すための体験プロジェクト。","エピソード制作、アニメーション、エクスポート。","Premiumの全機能と優先生成。"]
-};
-const ids = ["title","subtitle","start","featuresTitle","f1","d1","f2","d2","f3","d3","f4","d4","createTitle","idea","createButton","plansTitle","freeDesc","premiumDesc","superDesc"];
-document.getElementById("language").addEventListener("change", function(){
-  const values = translations[this.value];
-  ids.forEach((id,i)=>{
-    const el = document.getElementById(id);
-    if(id==="idea") el.placeholder=values[i];
-    else el.innerHTML=values[i];
-  });
-});
-
-document.getElementById("createButton").addEventListener("click", async function(){
-  const idea = document.getElementById("idea").value.trim();
-  const result = document.getElementById("aiResult");
-  if (!idea) {
-    result.style.display = "block";
-    result.textContent = "Спочатку опиши ідею свого мультсеріалу.";
-    return;
-  }
-  this.disabled = true;
-  this.textContent = "ANIMORA AI працює...";
-  result.style.display = "block";
-  result.textContent = "Створюю відповідь. Зачекай, будь ласка...";
-  try {
-    const response = await fetch("https://animora.mitlevich93.workers.dev/api/chat", {
-      method: "POST",
-      headers: {"Content-Type":"application/json"},
-      body: JSON.stringify({message: idea})
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || data.message || ("Помилка сервера: " + response.status));
-    result.textContent = data.answer || data.message || "AI не повернув текстову відповідь.";
-  } catch (error) {
-    result.textContent = "Не вдалося підключитися до ANIMORA AI: " + error.message;
-  } finally {
-    this.disabled = false;
-    this.textContent = translations[document.getElementById("language").value][14];
-  }
-});
-
+(()=>{
+'use strict';
+const API='https://animora.mitlev93.workers.dev/api/chat';
+const $=id=>document.getElementById(id);
+let stage=0,theme='',project={createdAt:new Date().toISOString()};
+function showStage(n){stage=Math.max(0,Math.min(4,n));for(let i=0;i<5;i++)$('stage'+i).classList.toggle('hidden',i!==stage);document.querySelectorAll('.step').forEach((e,i)=>{e.classList.toggle('active',i===stage);e.classList.toggle('done',i<stage)});$('progressBar').style.width=((stage+1)*20)+'%';$('back').classList.toggle('hidden',stage===0||stage===4);$('next').classList.toggle('hidden',stage===4);$('next').textContent=stage===3?'Завершити →':'Далі →';$('status').textContent='';}
+function setStatus(s){$('status').textContent=s}
+function getAnswer(data){if(typeof data==='string')return data;if(!data||typeof data!=='object')return '';for(const k of ['answer','message','text','content','response','output'])if(typeof data[k]==='string'&&data[k].trim())return data[k].trim();if(data.candidates?.[0]?.content?.parts){return data.candidates[0].content.parts.map(p=>p.text||'').join('\n').trim()}return ''}
+async function askAI(prompt,button){const old=button.textContent;button.disabled=true;button.textContent='ANIMORA AI працює...';setStatus('Звертаюся до ANIMORA AI…');try{const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:prompt})});const raw=await response.text();if(!raw.trim())throw new Error('Сервер повернув порожню відповідь. Перевір Worker /api/chat.');let data;try{data=JSON.parse(raw)}catch(e){throw new Error('Сервер повернув не JSON: '+raw.slice(0,180))}if(!response.ok)throw new Error(data.error||data.message||('Помилка сервера '+response.status));const answer=getAnswer(data);if(!answer)throw new Error(data.error||'AI відповів без тексту.');setStatus('Готово. Відповідь отримано.');return answer}catch(e){setStatus('Помилка ANIMORA AI: '+e.message);return ''}finally{button.disabled=false;button.textContent=old}}
+$('begin').addEventListener('click',()=>{$('wizard').classList.remove('hidden');$('wizard').scrollIntoView({behavior:'smooth'});showStage(0)});
+$('themes').addEventListener('click',e=>{const b=e.target.closest('[data-theme]');if(!b)return;theme=b.dataset.theme;document.querySelectorAll('[data-theme]').forEach(x=>x.classList.toggle('selected',x===b))});
+$('back').addEventListener('click',()=>showStage(stage-1));
+$('next').addEventListener('click',()=>{if(stage===0&&!theme){setStatus('Спочатку обери тему серіалу.');return}if(stage===3){project={...project,name:$('seriesName').value.trim()||'Мій мультсеріал',theme,idea:$('extraIdea').value,story:$('storyEdit').value,characters:$('charactersEdit').value,script:$('scriptEdit').value};localStorage.setItem('animora_last_project',JSON.stringify(project));$('finalResult').textContent='Назва: '+project.name+'\nТема: '+theme+'\n\nСЮЖЕТ\n'+project.story+'\n\nПЕРСОНАЖІ\n'+project.characters+'\n\nСЦЕНАРІЙ\n'+project.script;showStage(4);return}showStage(stage+1)});
+$('generateStory').addEventListener('click',async function(){if(!theme){setStatus('Повернись і обери тему.');return}const p='Ти сценарист ANIMORA. Українською створи оригінальну концепцію мультсеріалу. Тема: '+theme+'. Назва: '+$('seriesName').value+'. Додаткові побажання: '+$('extraIdea').value+'. Дай назву, короткий опис світу, головну зав’язку, конфлікт і арку першого сезону. Відповідь структуровано.';const a=await askAI(p,this);if(a){$('storyEdit').value=a;$('storyResult').textContent=a}});
+$('generateCharacters').addEventListener('click',async function(){const story=$('storyEdit').value.trim();if(!story){setStatus('Спочатку створи або впиши сюжет.');return}const a=await askAI('Ти дизайнер персонажів ANIMORA. Українською створи 3-5 головних персонажів для серіалу з таким сюжетом:\n'+story+'\nДля кожного вкажи ім’я, роль, зовнішність, характер, здібності та мотивацію. Збережи логічну узгодженість.',this);if(a){$('charactersEdit').value=a;$('charactersResult').textContent=a}});
+$('generateScript').addEventListener('click',async function(){const story=$('storyEdit').value.trim(),chars=$('charactersEdit').value.trim();if(!story||!chars){setStatus('Потрібні сюжет і персонажі.');return}const a=await askAI('Ти сценарист анімаційного серіалу ANIMORA. Напиши повний сценарій першої серії українською на основі сюжету:\n'+story+'\nПерсонажі:\n'+chars+'\nСтвори сцени, візуальні дії, діалоги та фінальний гачок. Не змінюй імена й характери.',this);if(a){$('scriptEdit').value=a;$('scriptResult').textContent=a}});
+$('downloadProject').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(project,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='animora-project.json';a.click();URL.revokeObjectURL(url)});
+$('restart').addEventListener('click',()=>{theme='';project={createdAt:new Date().toISOString()};['seriesName','extraIdea','storyEdit','charactersEdit','scriptEdit'].forEach(id=>$(id).value='');['storyResult','charactersResult','scriptResult'].forEach(id=>$(id).textContent='Натисни кнопку генерації.');document.querySelectorAll('[data-theme]').forEach(x=>x.classList.remove('selected'));showStage(0);$('wizard').scrollIntoView({behavior:'smooth'})});
+})();
 </script>
-</body>
-</html>
+</body></html>

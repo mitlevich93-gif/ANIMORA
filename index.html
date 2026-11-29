@@ -19,7 +19,21 @@ h2{margin:0 0 8px;font-size:24px}.choices{display:grid;grid-template-columns:rep
 </style>
 </head>
 <body>
-<header><div class="logo">ANIMORA</div><select id="language" aria-label="Мова"><option value="uk">🇺🇦 Українська</option><option value="en">🇬🇧 English</option><option value="pl">🇵🇱 Polski</option><option value="es">🇪🇸 Español</option><option value="de">🇩🇪 Deutsch</option><option value="ja">🇯🇵 日本語</option></select></header>
+<header><div class="logo">ANIMORA</div><button class="btn" id="openAccount" type="button">👤 Акаунт</button><select id="language" aria-label="Мова"><option value="uk">🇺🇦 Українська</option><option value="en">🇬🇧 English</option><option value="pl">🇵🇱 Polski</option><option value="es">🇪🇸 Español</option><option value="de">🇩🇪 Deutsch</option><option value="ja">🇯🇵 日本語</option></select></header>
+<section id="accountPanel" class="panel hidden" style="max-width:980px;margin:14px auto;padding:18px">
+  <h2>Особистий кабінет ANIMORA</h2><p class="muted">Стан: <span id="accountState">Авторизацію ще не підключено</span></p>
+  <div class="field"><label for="authName">Ім’я (для реєстрації)</label><input id="authName" autocomplete="name" placeholder="Твоє ім’я"></div>
+  <div class="field"><label for="authEmail">Електронна пошта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
+  <div class="field"><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Мінімум 6 символів"></div>
+  <div class="actions"><button class="btn primary" id="registerButton" type="button">Створити акаунт</button><button class="btn" id="loginButton" type="button">Увійти</button><button class="btn" id="resetPasswordButton" type="button">Забув пароль</button></div>
+  <div class="actions"><button class="btn" id="googleButton" type="button">Продовжити з Google</button><button class="btn" id="facebookButton" type="button">Продовжити з Facebook</button></div>
+  <div class="field"><label for="authPhone">Телефон у міжнародному форматі</label><input id="authPhone" type="tel" autocomplete="tel" placeholder="+380XXXXXXXXX"></div>
+  <div id="recaptcha-container" style="margin-top:10px"></div>
+  <div class="actions"><button class="btn" id="sendSmsButton" type="button">Надіслати SMS-код</button></div>
+  <div id="smsCodeArea" class="hidden"><div class="field"><label for="smsCode">Код із SMS</label><input id="smsCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Код підтвердження"></div><button class="btn" id="verifySmsButton" type="button">Підтвердити код</button></div>
+  <div class="actions"><button class="btn" id="signOutButton" type="button" hidden>Вийти</button></div>
+  <div id="authStatus" class="status" role="status" aria-live="polite">Для активації потрібно додати конфігурацію Firebase та ввімкнути способи входу в консолі.</div>
+</section>
 <main>
 <section class="hero"><h1>Створи власний <span>мультсеріал</span></h1><p class="muted">Твоя ідея. Твій світ. Твої персонажі. Пройди всі етапи створення серіалу разом з ANIMORA AI.</p><p style="margin-top:22px"><button class="btn primary" id="begin">＋ Створити серіал</button></p></section>
 <section id="wizard" class="panel hidden">
@@ -45,7 +59,7 @@ h2{margin:0 0 8px;font-size:24px}.choices{display:grid;grid-template-columns:rep
 <div id="stage1" class="hidden"><h2>Сюжет серіалу</h2><p class="muted">ANIMORA AI підготує концепцію, світ і головний конфлікт. Ти зможеш відредагувати результат.</p><div id="storyResult" class="result">Натисни «Згенерувати сюжет».</div><div class="field"><label for="storyEdit">Твій сюжет</label><textarea id="storyEdit" placeholder="Тут з'явиться сюжет, його можна змінити..."></textarea></div><button class="btn" id="generateStory">✦ Згенерувати сюжет</button></div>
 <div id="stage2" class="hidden"><h2>Головні персонажі</h2><p class="muted">Створи героїв, їхній характер, зовнішність і мотивацію.</p><div id="charactersResult" class="result">Натисни «Створити персонажів».</div><div class="field"><label for="charactersEdit">Персонажі</label><textarea id="charactersEdit" placeholder="Описи персонажів..."></textarea></div><button class="btn" id="generateCharacters">✦ Створити персонажів</button></div>
 <div id="stage3" class="hidden"><h2>Сценарій першої серії</h2><p class="muted">Підготуй першу серію з діалогами та описом сцен.</p><div id="scriptResult" class="result">Натисни «Створити сценарій».</div><div class="field"><label for="scriptEdit">Сценарій</label><textarea id="scriptEdit" placeholder="Сценарій першої серії..."></textarea></div><button class="btn" id="generateScript">✦ Створити сценарій</button></div>
-<div id="stage4" class="hidden"><h2>Твій серіал готовий до наступного етапу</h2><p class="muted">Перевір матеріали. Вони збережені в цьому браузері.</p><div id="finalResult" class="result"></div><div class="actions"><button class="btn" id="downloadProject">Завантажити проєкт (.json)</button><button class="btn primary" id="restart">Створити ще один</button></div></div>
+<div id="stage4" class="hidden"><h2>Твій серіал готовий до наступного етапу</h2><p class="muted">Перевір матеріали. Вони збережені в цьому браузері.</p><div id="finalResult" class="result"></div><div class="actions"><button class="btn" id="downloadProject">Завантажити проєкт (.json)</button><button class="btn" id="saveCloudButton">Зберегти в акаунті</button><button class="btn" id="listCloudButton">Мої хмарні проєкти</button><button class="btn primary" id="restart">Створити ще один</button></div><div id="cloudProjects" class="result"></div></div>
 <div id="status" class="status" role="status" aria-live="polite"></div>
 <div class="actions" id="navActions"><button class="btn" id="back">← Назад</button><button class="btn primary" id="next">Далі →</button></div>
 </section>
@@ -73,4 +87,5 @@ $('downloadProject').addEventListener('click',()=>{const blob=new Blob([JSON.str
 $('restart').addEventListener('click',()=>{theme='';project={createdAt:new Date().toISOString()};['seriesName','extraIdea','storyEdit','charactersEdit','scriptEdit'].forEach(id=>$(id).value='');['storyResult','charactersResult','scriptResult'].forEach(id=>$(id).textContent='Натисни кнопку генерації.');document.querySelectorAll('[data-theme]').forEach(x=>x.classList.remove('selected'));showStage(0);$('wizard').scrollIntoView({behavior:'smooth'})});
 })();
 </script>
+<script type="module" src="./firebase-auth.js"></script>
 </body></html>

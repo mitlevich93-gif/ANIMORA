@@ -148,7 +148,23 @@ main{max-width:1120px}
 <div id="stage1" class="hidden"><h2>Сюжет серіалу</h2><p class="muted">ANIMORA AI підготує концепцію, світ і головний конфлікт. Ти зможеш відредагувати результат.</p><div id="storyResult" class="result">Натисни «Згенерувати сюжет».</div><div class="field"><label for="storyEdit">Твій сюжет</label><textarea id="storyEdit" placeholder="Тут з'явиться сюжет, його можна змінити..."></textarea></div><button class="btn" id="generateStory">✦ Згенерувати сюжет</button></div>
 <div id="stage2" class="hidden"><h2>Головні персонажі</h2><p class="muted">Створи героїв, їхній характер, зовнішність і мотивацію.</p><div id="charactersResult" class="result">Натисни «Створити персонажів».</div><div class="field"><label for="charactersEdit">Персонажі</label><textarea id="charactersEdit" placeholder="Описи персонажів..."></textarea></div><button class="btn" id="generateCharacters">✦ Створити персонажів</button></div>
 <div id="stage3" class="hidden"><h2>Сценарій першої серії</h2><p class="muted">Підготуй першу серію з діалогами та описом сцен.</p><div id="scriptResult" class="result">Натисни «Створити сценарій».</div><div class="field"><label for="scriptEdit">Сценарій</label><textarea id="scriptEdit" placeholder="Сценарій першої серії..."></textarea></div><button class="btn" id="generateScript">✦ Створити сценарій</button></div>
-<div id="stage4" class="hidden"><h2>Твій серіал готовий до наступного етапу</h2><p class="muted">Перевір матеріали. Вони збережені в цьому браузері.</p><div id="finalResult" class="result"></div><div class="actions"><button class="btn" id="downloadProject">Завантажити проєкт (.json)</button><button class="btn" id="saveCloudButton">Зберегти в акаунті</button><button class="btn" id="listCloudButton">Мої хмарні проєкти</button><button class="btn primary" id="restart">Створити ще один</button></div><div id="cloudProjects" class="result"></div></div>
+<div id="stage4" class="hidden">
+<h2>Твій серіал готовий до анімації</h2><p class="muted">Перевір матеріали, завантаж зображення головного персонажа та створи першу коротку сцену.</p>
+<div id="finalResult" class="result"></div>
+<div class="panel" style="margin-top:18px">
+<h2>🎬 Створити анімацію</h2>
+<p class="muted">Wan 2.2 оживить завантажене зображення. Для першого тесту створюється короткий ролик до 4,5 секунди. Публічний безкоштовний GPU може мати чергу.</p>
+<div class="field"><label for="animationImage">Зображення персонажа (PNG, JPG або WEBP, до 8 МБ)</label><input id="animationImage" type="file" accept="image/png,image/jpeg,image/webp"></div>
+<img id="animationPreview" class="hidden" alt="Попередній перегляд персонажа" style="display:block;max-width:220px;max-height:220px;object-fit:contain;border-radius:12px;margin-top:12px;border:1px solid var(--line)">
+<div class="field"><label for="animationPrompt">Що має відбуватися у сцені?</label><textarea id="animationPrompt" style="min-height:100px" placeholder="Наприклад: герой повільно повертає голову, його волосся та одяг коливаються на вітрі, камера плавно наближається."></textarea></div>
+<div class="field"><label for="animationDuration">Тривалість</label><select id="animationDuration"><option value="2">2 секунди</option><option value="3.5" selected>3,5 секунди</option><option value="4.5">4,5 секунди</option></select></div>
+<div class="actions"><button class="btn primary" id="generateAnimation" type="button">✦ Сгенерировать анимацию</button></div>
+<div id="animationStatus" class="status" role="status" aria-live="polite"></div>
+<video id="animationVideo" class="hidden" controls playsinline style="width:100%;max-height:480px;border-radius:12px;margin-top:14px;background:#090812"></video>
+<a id="animationDownload" class="btn hidden" style="display:inline-block;margin-top:12px" download="animora-scene.mp4">Скачать видео MP4</a>
+</div>
+<div class="actions"><button class="btn" id="downloadProject">Завантажити проєкт (.json)</button><button class="btn" id="saveCloudButton">Зберегти в акаунті</button><button class="btn" id="listCloudButton">Мої хмарні проєкти</button><button class="btn primary" id="restart">Створити ще один</button></div><div id="cloudProjects" class="result"></div>
+</div>
 <div id="status" class="status" role="status" aria-live="polite"></div>
 <div class="actions" id="navActions"><button class="btn" id="back">← Назад</button><button class="btn primary" id="next">Далі →</button></div>
 </section>
@@ -262,6 +278,67 @@ function showStage(n){stage=Math.max(0,Math.min(4,n));for(let i=0;i<5;i++)$('sta
 function setStatus(s){$('status').textContent=s}
 function getAnswer(data){if(typeof data==='string')return data;if(!data||typeof data!=='object')return '';for(const k of ['answer','message','text','content','response','output'])if(typeof data[k]==='string'&&data[k].trim())return data[k].trim();if(data.candidates?.[0]?.content?.parts){return data.candidates[0].content.parts.map(p=>p.text||'').join('\n').trim()}return ''}
 async function askAI(prompt,button){const old=button.textContent;button.disabled=true;button.textContent='ANIMORA AI працює...';setStatus('Звертаюся до ANIMORA AI…');try{const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:prompt})});const raw=await response.text();if(!raw.trim())throw new Error('Сервер повернув порожню відповідь. Перевір Worker /api/chat.');let data;try{data=JSON.parse(raw)}catch(e){throw new Error('Сервер повернув не JSON: '+raw.slice(0,180))}if(!response.ok){const attempts=Array.isArray(data.attemptedModels)?' Деталі: '+data.attemptedModels.map(x=>x.model+' ('+x.status+'): '+(x.error||'без деталей')).join(' | '):'';throw new Error((data.error||data.message||('Помилка сервера '+response.status))+attempts)}const answer=getAnswer(data);if(!answer)throw new Error(data.error||'AI відповів без тексту.');setStatus('Готово. Відповідь отримано.');return answer}catch(e){setStatus('Помилка ANIMORA AI: '+e.message);return ''}finally{button.disabled=false;button.textContent=old}}
+const ANIMATE_API='https://animora.mitlevich93.workers.dev/api/animate';
+let animationObjectUrl='';
+$('animationImage').addEventListener('change',()=>{
+ const file=$('animationImage').files?.[0];
+ const preview=$('animationPreview');
+ if(animationObjectUrl)URL.revokeObjectURL(animationObjectUrl);
+ animationObjectUrl='';
+ if(!file){preview.classList.add('hidden');return}
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8*1024*1024){
+  $('animationStatus').textContent='Вибери PNG, JPG або WEBP розміром до 8 МБ.';
+  $('animationImage').value='';preview.classList.add('hidden');return;
+ }
+ animationObjectUrl=URL.createObjectURL(file);preview.src=animationObjectUrl;preview.classList.remove('hidden');$('animationStatus').textContent='Зображення готове.';
+});
+function getVideoUrl(fileData){
+ if(!fileData)return '';
+ if(typeof fileData==='string')return 'https://cbensimon-wan2-2-fp8da-aoti-preview2.hf.space/gradio_api/file='+fileData;
+ if(typeof fileData==='object'){
+  if(fileData.url)return fileData.url;
+  if(fileData.path)return 'https://cbensimon-wan2-2-fp8da-aoti-preview2.hf.space/gradio_api/file='+fileData.path;
+ }
+ return '';
+}
+async function readAnimationStream(stream){
+ const reader=stream.getReader(),decoder=new TextDecoder();let buffer='';
+ while(true){
+  const {value,done}=await reader.read();if(done)break;
+  buffer+=decoder.decode(value,{stream:true});
+  const events=buffer.split(/\r?\n\r?\n/);buffer=events.pop()||'';
+  for(const raw of events){
+   const name=(raw.match(/^event:\s*(.+)$/m)||[])[1]||'message';
+   const data=(raw.match(/^data:\s*(.*)$/m)||[])[1]||'';
+   if(name==='error')throw new Error(data||'Помилка генерації на сервері.');
+   if(name==='complete'){
+    let payload;try{payload=JSON.parse(data)}catch{throw new Error('Сервер повернув некоректний результат.')}
+    const url=getVideoUrl(Array.isArray(payload)?payload[0]:payload);
+    if(!url)throw new Error('Генерація завершилась, але посилання на MP4 не отримано.');
+    return url;
+   }
+   if(name==='generating')$('animationStatus').textContent='GPU обробляє кадри. Зачекай, будь ласка…';
+  }
+ }
+ throw new Error('З’єднання завершилося до отримання відео. Спробуй ще раз.');
+}
+$('generateAnimation').addEventListener('click',async()=>{
+ const image=$('animationImage').files?.[0],prompt=$('animationPrompt').value.trim();
+ if(!image){$('animationStatus').textContent='Спочатку завантаж зображення персонажа.';return}
+ if(!prompt){$('animationStatus').textContent='Опиши рух персонажа у сцені.';return}
+ const btn=$('generateAnimation');btn.disabled=true;btn.textContent='⏳ Генеруємо…';
+ $('animationStatus').textContent='Завантажуємо зображення та ставимо сцену в безкоштовну GPU-чергу…';
+ $('animationVideo').classList.add('hidden');$('animationDownload').classList.add('hidden');
+ try{
+  const form=new FormData();form.append('image',image);form.append('params',JSON.stringify({prompt,duration_seconds:Number($('animationDuration').value),steps:6}));
+  const response=await fetch(ANIMATE_API,{method:'POST',body:form});
+  if(!response.ok||!response.body){let message='HTTP '+response.status;try{const e=await response.json();message=e.error||message}catch{}throw new Error(message)}
+  const url=await readAnimationStream(response.body);
+  $('animationVideo').src=url;$('animationVideo').classList.remove('hidden');$('animationDownload').href=url;$('animationDownload').classList.remove('hidden');
+  $('animationStatus').textContent='Готово! Перша анімована сцена створена.';
+ }catch(error){$('animationStatus').textContent='Не вдалося створити відео: '+(error instanceof Error?error.message:String(error));}
+ finally{btn.disabled=false;btn.textContent='✦ Сгенерировать анимацию'}
+});
 function updateTimeEstimate(){const count=Math.max(1,Math.min(100,Number($('episodeCount').value)||1));const minutes=Math.max(1,Math.min(60,Number($('episodeMinutes').value)||1));const rate=Number($('animationQuality').value)||25;const voice=$('includeVoice').checked;const total=count*minutes*rate+(count*8)+(voice?count*minutes*5:0);const h=Math.floor(total/60),m=total%60;$('timeEstimate').textContent='Орієнтовний час планового виробництва: '+(h?h+' год ':'')+m+' хв. Оцінка буде уточнюватися після підключення реального рушія анімації та вимірювання швидкості генерації.'}
 ['episodeCount','episodeMinutes','animationQuality','includeVoice'].forEach(id=>$(id).addEventListener('input',updateTimeEstimate));updateTimeEstimate();
 $('begin').addEventListener('click',()=>{$('wizard').classList.remove('hidden');$('wizard').scrollIntoView({behavior:'smooth'});showStage(0)});

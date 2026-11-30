@@ -27,7 +27,6 @@ async function askGemini(model, message, apiKey) {
       })
     }
   );
-
   const raw = await response.text();
   let data;
   try { data = JSON.parse(raw); }
@@ -37,11 +36,28 @@ async function askGemini(model, message, apiKey) {
   return { ok: response.ok, status: response.status, data };
 }
 
-function isTemporaryFailure(result) {
-  const message = result.data?.error?.message || "";
-  return result.status === 429 || result.status === 503 ||
-    /high demand|overload|resource exhausted|temporarily unavailable|try again later/i.test(message);
+async function getAvailableModels(apiKey) {
+  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100", {
+    headers: { "x-goog-api-key": apiKey }
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data?.error?.message || "Gemini model discovery failed (HTTP " + response.status + ").");
+  }
+  const names = (data.models || [])
+    .filter(model => (model.supportedGenerationMethods || []).includes("generateContent"))
+    .map(model => (model.name || "").replace(/^models\\//, ""))
+    .filter(name => /flash/i.test(name) && !/embedding|audio|image|tts/i.test(name));
+  const priority = name => {
+    if (/gemini-2\\.5-flash(?!-lite)/i.test(name)) return 0;
+    if (/gemini-2\\.0-flash(?!-lite)/i.test(name)) return 1;
+    if (/gemini-1\\.5-flash/i.test(name)) return 2;
+    if (/flash-lite/i.test(name)) return 3;
+    return 4;
+  };
+  return [...new Set(names)].sort((a, b) => priority(a) - priority(b)).slice(0, 6);
 }
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -102,12 +118,10 @@ export default {
       }
 
       try {
-        const modelCandidates = [
-          "gemini-3.8-flash",
-          "gemini-3.5-flash-lite",
-          "gemini-3.1-flash-lite",
-          "gemini-3.5-flash"
-        ];
+        const modelCandidates = await getAvailableModels(env.GEMINI_API_KEY);
+        if (!modelCandidates.length) {
+          return json({ error: "У цьому Gemini API-ключі не знайдено доступних Flash-моделей із підтримкою generateContent. Перевір доступ до моделей у Google AI Studio." }, 503);
+        }
         const attempts = [];
         let result = null;
         let usedModel = null;
@@ -121,7 +135,6 @@ export default {
             break;
           }
           result = attempt;
-          if (!isTemporaryFailure(attempt)) break;
         }
 
         if (!result?.ok) {

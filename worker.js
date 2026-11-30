@@ -20,42 +20,28 @@ async function askGemini(model, message, apiKey) {
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey
-      },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
         contents: [{ role: "user", parts: [{ text: message }] }],
-        generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 2048
-        }
+        generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
       })
     }
   );
 
   const raw = await response.text();
   let data;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return {
-      ok: false,
-      status: response.status,
-      data: { error: { message: "Gemini returned an invalid response." } }
-    };
+  try { data = JSON.parse(raw); }
+  catch {
+    return { ok: false, status: response.status, data: { error: { message: raw.slice(0, 300) || "Invalid Gemini response" } } };
   }
-
   return { ok: response.ok, status: response.status, data };
 }
 
-function isOverloaded(result) {
+function isTemporaryFailure(result) {
   const message = result.data?.error?.message || "";
-  return result.status === 429 ||
-    result.status === 503 ||
-    /high demand|overload|resource exhausted|temporarily unavailable/i.test(message);
+  return result.status === 429 || result.status === 503 ||
+    /high demand|overload|resource exhausted|temporarily unavailable|try again later/i.test(message);
 }
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -70,6 +56,23 @@ export default {
         service: "ANIMORA AI",
         apiKeyConfigured: Boolean(env.GEMINI_API_KEY)
       });
+    }
+
+    if (url.pathname === "/api/models") {
+      if (!env.GEMINI_API_KEY) return json({ error: "GEMINI_API_KEY is not configured." }, 500);
+      try {
+        const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100", {
+          headers: { "x-goog-api-key": env.GEMINI_API_KEY }
+        });
+        const data = await response.json();
+        if (!response.ok) return json({ error: data?.error?.message || "Could not list Gemini models.", upstreamStatus: response.status }, 502);
+        const models = (data.models || [])
+          .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+          .map(m => m.name.replace(/^models\\//, ""));
+        return json({ ok: true, models });
+      } catch (error) {
+        return json({ error: error instanceof Error ? error.message : String(error) }, 502);
+      }
     }
 
     if (url.pathname === "/api/chat") {
@@ -99,21 +102,35 @@ export default {
       }
 
       try {
-        let result = await askGemini("gemini-3.8-flash", message, env.GEMINI_API_KEY);
-        let usedModel = "gemini-3.8-flash";
+        const modelCandidates = [
+          "gemini-3.8-flash",
+          "gemini-3.5-flash-lite",
+          "gemini-3.1-flash-lite",
+          "gemini-3.5-flash"
+        ];
+        const attempts = [];
+        let result = null;
+        let usedModel = null;
 
-        if (!result.ok && isOverloaded(result)) {
-          result = await askGemini("gemini-3.5-flash-lite", message, env.GEMINI_API_KEY);
-          usedModel = "gemini-3.5-flash-lite";
+        for (const model of modelCandidates) {
+          const attempt = await askGemini(model, message, env.GEMINI_API_KEY);
+          attempts.push({ model, status: attempt.status, error: attempt.ok ? null : (attempt.data?.error?.message || "Request failed") });
+          if (attempt.ok) {
+            result = attempt;
+            usedModel = model;
+            break;
+          }
+          result = attempt;
+          if (!isTemporaryFailure(attempt)) break;
         }
 
-        if (!result.ok) {
-          const detail = result.data?.error?.message || "Gemini API request failed.";
+        if (!result?.ok) {
+          const detail = result?.data?.error?.message || "Gemini API request failed.";
           return json({
             error: detail,
-            upstreamStatus: result.status,
-            attemptedFallback: usedModel === "gemini-3.5-flash-lite"
-          }, result.status >= 400 && result.status < 500 ? 502 : 503);
+            upstreamStatus: result?.status || 502,
+            attemptedModels: attempts
+          }, 503);
         }
 
         const answer = (result.data?.candidates?.[0]?.content?.parts || [])
@@ -130,7 +147,7 @@ export default {
           }, 502);
         }
 
-        return json({ answer, model: usedModel });
+        return json({ answer, model: usedModel, fallbackUsed: usedModel !== "gemini-3.8-flash" });
       } catch (error) {
         return json({
           error: "Could not reach Gemini API.",

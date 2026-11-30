@@ -193,6 +193,70 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/animate") {
+      if (request.method !== "POST") return json({ error: "Method not allowed. Use POST." }, 405);
+      try {
+        const form = await request.formData();
+        const image = form.get("image");
+        if (!(image instanceof File)) return json({ error: "Завантаж зображення персонажа (PNG, JPG або WEBP)." }, 400);
+        if (!image.type.startsWith("image/")) return json({ error: "Файл має бути зображенням." }, 400);
+        if (image.size > 8 * 1024 * 1024) return json({ error: "Зображення має бути не більше 8 МБ." }, 413);
+        const prompt = String(form.get("prompt") || "").trim();
+        if (!prompt) return json({ error: "Опиши рух персонажа." }, 400);
+        if (prompt.length > 1500) return json({ error: "Опис руху задовгий (максимум 1500 символів)." }, 413);
+
+        const duration = Math.max(0.5, Math.min(4.5, Number(form.get("duration") || 3.5)));
+        const steps = Math.max(1, Math.min(12, Math.round(Number(form.get("steps") || 6))));
+        const space = "https://cbensimon-wan2-2-fp8da-aoti-preview2.hf.space";
+
+        const upload = new FormData();
+        upload.append("files", image, image.name || "animora-character.png");
+        const uploaded = await fetch(space + "/gradio_api/upload", { method: "POST", body: upload });
+        if (!uploaded.ok) return json({ error: "Безкоштовний сервер анімації зараз недоступний для завантаження зображення. Спробуй пізніше.", upstreamStatus: uploaded.status }, 502);
+        const paths = await uploaded.json();
+        if (!Array.isArray(paths) || !paths[0]) return json({ error: "Сервер анімації повернув невідомий формат файлу." }, 502);
+
+        const imagePath = paths[0];
+        const fileData = {
+          path: imagePath,
+          url: space + "/gradio_api/file=" + imagePath,
+          orig_name: image.name || "animora-character.png",
+          size: image.size,
+          mime_type: image.type || "image/png",
+          meta: { _type: "gradio.FileData" }
+        };
+        const negativePrompt = "色调艳丽, 过曝, 静态, 细节模糊不清, 字幕, 画作, 静止, 整体发灰, 最差质量, 低质量, JPEG压缩残留, 多余的手指, 畸形的肢体, 手指融合, 杂乱的背景, 背景人很多, 倒着走";
+        const data = [
+          fileData, null, prompt, steps, negativePrompt, duration,
+          1, 1, 42, true, 6, "UniPCMultistep", 3.0, 16, false, true
+        ];
+        const submitted = await fetch(space + "/gradio_api/call/generate_video", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data })
+        });
+        if (!submitted.ok) return json({ error: "Не вдалося поставити сцену в чергу генерації.", upstreamStatus: submitted.status }, 502);
+        const job = await submitted.json();
+        if (!job.event_id) return json({ error: "Сервер анімації не повернув номер завдання." }, 502);
+
+        const stream = await fetch(space + "/gradio_api/call/generate_video/" + encodeURIComponent(job.event_id), {
+          headers: { Accept: "text/event-stream" }
+        });
+        if (!stream.ok || !stream.body) return json({ error: "Не вдалося відкрити потік результату анімації.", upstreamStatus: stream.status }, 502);
+        return new Response(stream.body, {
+          status: 200,
+          headers: {
+            ...CORS_HEADERS,
+            "Content-Type": "text/event-stream; charset=utf-8",
+            "Cache-Control": "no-cache, no-transform",
+            "X-Accel-Buffering": "no"
+          }
+        });
+      } catch (error) {
+        return json({ error: "Помилка безкоштовного сервера анімації: " + (error instanceof Error ? error.message : String(error)) }, 502);
+      }
+    }
+
     if (url.pathname.startsWith("/api/")) {
       return json({ error: "API endpoint not found." }, 404);
     }

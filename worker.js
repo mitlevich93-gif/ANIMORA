@@ -139,25 +139,34 @@ export default {
           return json({ error: "Google API key не має доступних текстових моделей із підтримкою generateContent." }, 503);
         }
 
-        // Try several enabled text models concurrently so one overloaded model
-        // does not hold the user request while the remaining models are idle.
-        const attempted = await Promise.all(modelCandidates.slice(0, 6).map(async model => {
-          const attempt = await askGemini(model, message, env.GEMINI_API_KEY);
-          return {
+        // Try models one by one. Firing six Gemini requests at once can
+        // amplify 429/rate-limit errors and overload the user's API quota.
+        const attempted = [];
+        let successful = null;
+        for (const model of modelCandidates.slice(0, 6)) {
+          const result = await askGemini(model, message, env.GEMINI_API_KEY);
+          const item = {
             model,
-            status: attempt.status,
-            error: attempt.ok ? null : (attempt.data?.error?.message || "Request failed").slice(0, 350),
-            result: attempt
+            status: result.status,
+            error: result.ok ? null : (result.data?.error?.message || "Request failed").slice(0, 350),
+            result
           };
-        }));
+          attempted.push(item);
+          if (result.ok) {
+            successful = item;
+            break;
+          }
+          // A bad key or malformed request will not be fixed by trying
+          // another model. Stop early for those permanent client errors.
+          if (result.status === 400 || result.status === 401 || result.status === 403) break;
+        }
 
-        const successful = attempted.find(item => item.result.ok);
         if (!successful) {
           const attempts = attempted.map(({ model, status, error }) => ({ model, status, error }));
           const firstUsefulError = attempts.find(item => item.error)?.error;
           return json({
             error: firstUsefulError || "All available Gemini models failed.",
-            upstreamStatus: attempts[0]?.status || 503,
+            upstreamStatus: attempts[attempts.length - 1]?.status || 503,
             attemptedModels: attempts
           }, 503);
         }

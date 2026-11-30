@@ -165,17 +165,17 @@ export default {
         const result = successful.result;
         const usedModel = successful.model;
 
-        const answer = (successfulResult.data?.candidates?.[0]?.content?.parts || [])
+        const answer = (result.data?.candidates?.[0]?.content?.parts || [])
           .map(part => part.text || "")
           .join("\n")
           .trim();
 
         if (!answer) {
           return json({
-            error: successfulResult.data?.promptFeedback?.blockReason
-              ? "The request was blocked by Gemini: " + successfulResult.data.promptFeedback.blockReason
+            error: result.data?.promptFeedback?.blockReason
+              ? "The request was blocked by Gemini: " + result.data.promptFeedback.blockReason
               : "Gemini returned no text.",
-            finishReason: successfulResult.data?.candidates?.[0]?.finishReason || null,
+            finishReason: result.data?.candidates?.[0]?.finishReason || null,
             model: usedModel
           }, 502);
         }

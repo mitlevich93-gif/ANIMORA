@@ -3,7 +3,31 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10101c">
-<title>ANIMORA — Create Your Universe</title>
+<meta name="description" content="ANIMORA — AI-студія для створення власних мультсеріалів: сюжети, персонажі, сценарії та анімація. Створи свій всесвіт.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="googlebot" content="index, follow">
+<link rel="canonical" href="https://animora.mitlevich93.workers.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANIMORA">
+<meta property="og:title" content="ANIMORA — Create Your Universe">
+<meta property="og:description" content="Створюй власні мультсеріали за допомогою AI: від ідеї та персонажів до сцен і відео.">
+<meta property="og:url" content="https://animora.mitlevich93.workers.dev/">
+<meta name="twitter:card" content="summary">
+<title>ANIMORA — AI-студія для створення мультсеріалів</title>
+<script type="application/ld+json">{
+ "@context":"https://schema.org",
+ "@type":"SoftwareApplication",
+ "name":"ANIMORA",
+ "applicationCategory":"MultimediaApplication",
+ "operatingSystem":"Web",
+ "url":"https://animora.mitlevich93.workers.dev/",
+ "description":"AI-студія для створення сюжетів, персонажів, сценаріїв і анімаційних відео.",
+ "offers":[
+  {"@type":"Offer","name":"Free / Beta","price":"0","priceCurrency":"EUR"},
+  {"@type":"Offer","name":"Premium","price":"5","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"5","priceCurrency":"EUR","unitText":"MONTH"}},
+  {"@type":"Offer","name":"Super Premium","price":"10","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"10","priceCurrency":"EUR","unitText":"MONTH"}}
+ ]
+}</script>
 <style>
 :root{color-scheme:dark;--bg:#10101c;--panel:#1d1b2e;--line:#403958;--text:#f7f4ff;--muted:#bbb4ce;--accent:#a78bfa;--accent2:#7546d7}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#39245e 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.55 system-ui,Arial,sans-serif}
@@ -117,13 +141,14 @@ main{max-width:1120px}
 <div><div class="eyebrow" style="color:#c7b1ff;font-size:11px;letter-spacing:2px;font-weight:800">ANIMORA STUDIO</div><h2 style="font-size:29px;margin:8px 0">Один серіал. Багато мов. Одна історія.</h2><p class="muted">Перекладай діалоги, створюй субтитри та готуй дубляж іншими мовами без повторного створення візуальних сцен — ця можливість запланована як частина міжнародної платформи.</p><div class="language-strip"><span class="language-chip">🇺🇦 Українська</span><span class="language-chip">🇬🇧 English</span><span class="language-chip">🇯🇵 日本語</span><span class="language-chip">🇪🇸 Español</span><span class="language-chip">🇩🇪 Deutsch</span><span class="language-chip">+ більше мов</span></div></div>
 <div class="preview-art" aria-label="Декоративне прев’ю студії"><div class="playmark">▶</div><div class="art-caption">YOUR NEXT UNIVERSE</div></div>
 </section>
-<section class="section">
-<div class="section-heading"><div class="eyebrow">Плани платформи</div><h2>Починай із ідеї. Розвивай можливості.</h2><p class="muted">Мовна підтримка задумана для всіх планів. Відмінності — у лімітах генерації, можливостях анімації та пріоритеті обробки.</p></div>
+<section class="section" id="pricing">
+<div class="section-heading"><div class="eyebrow">Тарифи ANIMORA</div><h2>Обери свій рівень творчості</h2><p class="muted">Мультимовність доступна на кожному плані. Відрізняються ліміти генерації, можливості анімації та швидкість обробки.</p></div>
 <div class="tier-grid">
-<article class="tier"><div class="tier-label">START</div><h3>Початковий</h3><p>Для перших історій та знайомства зі студією.</p><ul><li>Створення сюжетів і персонажів</li><li>Базові ліміти генерації</li><li>Мультимовний інтерфейс</li></ul><span class="planned">План підписки · готується</span></article>
-<article class="tier featured"><div class="tier-label">CREATOR</div><h3>Творець</h3><p>Для авторів, які регулярно розвивають власні серіали.</p><ul><li>Розширені ліміти генерації</li><li>Більше інструментів для сцен</li><li>Підготовка озвучення й субтитрів</li></ul><span class="planned">План підписки · готується</span></article>
-<article class="tier"><div class="tier-label">STUDIO</div><h3>Студія</h3><p>Для масштабних проєктів і командної роботи.</p><ul><li>Вищі ліміти та пріоритет обробки</li><li>Розширені можливості анімації</li><li>Інструменти для великих серіалів</li></ul><span class="planned">План підписки · готується</span></article>
+<article class="tier"><div class="tier-label">FREE / BETA</div><h3>Безкоштовно</h3><div style="font-size:30px;font-weight:900;margin:10px 0">€0 <small style="font-size:13px;color:var(--muted)">/ назавжди</small></div><p>Спробуй ANIMORA та створи перший проєкт.</p><ul><li>1 пробний проєкт</li><li>Обмежена кількість генерацій</li><li>Пробний експорт MP4 із водяним знаком</li><li>Без ZIP-експорту</li><li>Інтерфейс і створення історій різними мовами</li></ul><button class="btn" type="button" onclick="document.getElementById('begin').click()">Почати безкоштовно</button></article>
+<article class="tier featured"><div class="tier-label">PREMIUM</div><h3>Для творців</h3><div style="font-size:30px;font-weight:900;margin:10px 0">€5 <small style="font-size:13px;color:var(--muted)">/ місяць</small></div><p>Повноцінне створення серіалів та анімацій.</p><ul><li>Розширені ліміти генерації</li><li>Повний доступ до анімації сцен</li><li>Експорт MP4 та ZIP</li><li>Без водяного знака</li><li>Голоси, музика й ефекти — у межах доступних лімітів</li><li>Мультимовне створення та переклад</li></ul><span class="planned">Ціна запуску · підписка скоро</span></article>
+<article class="tier"><div class="tier-label">SUPER PREMIUM</div><h3>Для студій</h3><div style="font-size:30px;font-weight:900;margin:10px 0">€10 <small style="font-size:13px;color:var(--muted)">/ місяць</small></div><p>Більше можливостей і швидша обробка великих проєктів.</p><ul><li>Максимальні ліміти генерації серед планів</li><li>Усі можливості Premium</li><li>Пріоритетна черга та прискорене створення</li><li>Розширені параметри анімації</li><li>Пріоритетний експорт</li><li>Мультимовність і дубляж</li></ul><span class="planned">Ціна запуску · підписка скоро</span></article>
 </div>
+<p class="muted" style="text-align:center;font-size:12px;margin-top:14px">Це заплановані ціни запуску. Оплата та автоматичне керування підпискою ще не підключені; наразі кнопки купівлі недоступні.</p>
 </section>
 <section id="wizard" class="panel hidden">
 <div class="progress"><i id="progressBar"></i></div>

@@ -139,33 +139,31 @@ export default {
           return json({ error: "Google API key не має доступних текстових моделей із підтримкою generateContent." }, 503);
         }
 
-        const attempts = [];
-        let successfulResult = null;
-        let usedModel = null;
-
-        for (const model of modelCandidates) {
+        // Try several enabled text models concurrently so one overloaded model
+        // does not hold the user request while the remaining models are idle.
+        const attempted = await Promise.all(modelCandidates.slice(0, 6).map(async model => {
           const attempt = await askGemini(model, message, env.GEMINI_API_KEY);
-          attempts.push({
+          return {
             model,
             status: attempt.status,
-            error: attempt.ok ? null : (attempt.data?.error?.message || "Request failed").slice(0, 350)
-          });
-          if (attempt.ok) {
-            successfulResult = attempt;
-            usedModel = model;
-            break;
-          }
-        }
+            error: attempt.ok ? null : (attempt.data?.error?.message || "Request failed").slice(0, 350),
+            result: attempt
+          };
+        }));
 
-        if (!successfulResult) {
-          const last = attempts[attempts.length - 1];
+        const successful = attempted.find(item => item.result.ok);
+        if (!successful) {
+          const attempts = attempted.map(({ model, status, error }) => ({ model, status, error }));
           const firstUsefulError = attempts.find(item => item.error)?.error;
           return json({
             error: firstUsefulError || "All available Gemini models failed.",
-            upstreamStatus: last?.status || 503,
+            upstreamStatus: attempts[0]?.status || 503,
             attemptedModels: attempts
           }, 503);
         }
+
+        const result = successful.result;
+        const usedModel = successful.model;
 
         const answer = (successfulResult.data?.candidates?.[0]?.content?.parts || [])
           .map(part => part.text || "")

@@ -149,11 +149,11 @@ main{max-width:1120px}
 <div id="stage2" class="hidden"><h2>Головні персонажі</h2><p class="muted">Створи героїв, їхній характер, зовнішність і мотивацію.</p><div id="charactersResult" class="result">Натисни «Створити персонажів».</div><div class="field"><label for="charactersEdit">Персонажі</label><textarea id="charactersEdit" placeholder="Описи персонажів..."></textarea></div><button class="btn" id="generateCharacters">✦ Створити персонажів</button><button class="btn" id="generateCharacterArt" type="button">🎨 Створити зображення персонажів</button><div id="characterArtStatus" class="status" role="status" aria-live="polite"></div><div id="characterArtGallery" class="feature-grid" style="margin-top:16px"></div></div>
 <div id="stage3" class="hidden"><h2>Сценарій першої серії</h2><p class="muted">Підготуй першу серію з діалогами та описом сцен.</p><div id="scriptResult" class="result">Натисни «Створити сценарій».</div><div class="field"><label for="scriptEdit">Сценарій</label><textarea id="scriptEdit" placeholder="Сценарій першої серії..."></textarea></div><button class="btn" id="generateScript">✦ Створити сценарій</button></div>
 <div id="stage4" class="hidden">
-<h2>Твій серіал готовий до анімації</h2><p class="muted">Перевір матеріали, завантаж зображення головного персонажа та створи першу коротку сцену.</p>
+<h2>Твій серіал готовий до анімації</h2><p class="muted">Перевір матеріали, обери створеного персонажа або завантаж власне зображення та створи сцену.</p>
 <div id="finalResult" class="result"></div>
 <div class="panel" style="margin-top:18px">
 <h2>🎬 Створити анімацію</h2>
-<p class="muted">Wan 2.2 оживить завантажене зображення. Для першого тесту створюється короткий ролик до 4,5 секунди. Публічний безкоштовний GPU може мати чергу.</p>
+<p class="muted">Wan 2.2 оживить обраний або завантажений образ. Поточний рушій створює окремі короткі кліпи до 4,5 секунди; довгі серії потребують монтажу багатьох сцен. Публічний безкоштовний GPU може мати чергу.</p>
 <div class="field"><label for="animationImage">Зображення персонажа (PNG, JPG або WEBP, до 8 МБ)</label><input id="animationImage" type="file" accept="image/png,image/jpeg,image/webp"></div>
 <img id="animationPreview" class="hidden" alt="Попередній перегляд персонажа" style="display:block;max-width:220px;max-height:220px;object-fit:contain;border-radius:12px;margin-top:12px;border:1px solid var(--line)">
 <div class="field"><label for="animationPrompt">Що має відбуватися у сцені?</label><textarea id="animationPrompt" style="min-height:100px" placeholder="Наприклад: герой повільно повертає голову, його волосся та одяг коливаються на вітрі, камера плавно наближається."></textarea></div>
@@ -323,14 +323,14 @@ async function readAnimationStream(stream){
  throw new Error('З’єднання завершилося до отримання відео. Спробуй ще раз.');
 }
 $('generateAnimation').addEventListener('click',async()=>{
- const image=$('animationImage').files?.[0],prompt=$('animationPrompt').value.trim();
- if(!image){$('animationStatus').textContent='Спочатку завантаж зображення персонажа.';return}
+ const image=$('animationImage').files?.[0],selectedImage=window.ANIMORA_SELECTED_CHARACTER_IMAGE||'',prompt=$('animationPrompt').value.trim();
+ if(!image&&!selectedImage){$('animationStatus').textContent='Спочатку створи образ персонажа та натисни «Використовувати для анімації» або завантаж своє фото.';return}
  if(!prompt){$('animationStatus').textContent='Опиши рух персонажа у сцені.';return}
  const btn=$('generateAnimation');btn.disabled=true;btn.textContent='⏳ Генеруємо…';
  $('animationStatus').textContent='Завантажуємо зображення та ставимо сцену в безкоштовну GPU-чергу…';
  $('animationVideo').classList.add('hidden');$('animationDownload').classList.add('hidden');
  try{
-  const form=new FormData();form.append('image',image);form.append('prompt',prompt);form.append('duration',String(Number($('animationDuration').value)));form.append('steps','6');
+  const form=new FormData();if(image)form.append('image',image);else form.append('imageUrl',selectedImage);form.append('prompt',prompt);form.append('duration',String(Number($('animationDuration').value)));form.append('steps','6');
   const response=await fetch(ANIMATE_API,{method:'POST',body:form});
   if(!response.ok||!response.body){let message='HTTP '+response.status;try{const e=await response.json();message=e.error||message}catch{}throw new Error(message)}
   const url=await readAnimationStream(response.body);
@@ -367,7 +367,9 @@ $('generateCharacterArt').addEventListener('click',async function(){
    const caption=document.createElement('p');caption.className='small';caption.textContent='AI-концепт персонажа';
    const download=document.createElement('button');download.type='button';download.className='btn';download.textContent='⬇ Скачать изображение';
    download.addEventListener('click',async()=>{const oldText=download.textContent;download.disabled=true;download.textContent='⏳ Подготовка…';try{const response=await fetch(img.src);if(!response.ok)throw new Error('download');const blob=await response.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(String(item.name||'animora-character').replace(/[^a-z0-9а-яё_-]+/gi,'-').replace(/^-|-$/g,'')||'animora-character')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(e){window.open(img.src,'_blank','noopener');$('characterArtStatus').textContent='Не вдалося завантажити напряму — зображення відкрито в новій вкладці, збережи його звідти.'}finally{download.disabled=false;download.textContent=oldText}});
-   card.append(title,img,caption,download);$('characterArtGallery').appendChild(card);
+   const useCharacter=document.createElement('button');useCharacter.type='button';useCharacter.className='btn';useCharacter.textContent='🎬 Использовать для анимации';
+   useCharacter.addEventListener('click',()=>{window.ANIMORA_SELECTED_CHARACTER_IMAGE=img.src;$('animationPreview').src=img.src;$('animationPreview').classList.remove('hidden');$('animationStatus').textContent='Персонаж выбран. Теперь можно запускать анимацию без ручной загрузки файла.';$('animationImage').value='';$('stage4').classList.remove('hidden');$('stage4').scrollIntoView({behavior:'smooth'});});
+   card.append(title,img,caption,download,useCharacter);$('characterArtGallery').appendChild(card);
   }
   $('characterArtStatus').textContent='Описи готові. Зображення завантажуються із зовнішнього безкоштовного сервісу; можливі черги або тимчасові обмеження.';
  }catch(error){$('characterArtStatus').textContent='Не вдалося створити образи: '+(error instanceof Error?error.message:String(error))}

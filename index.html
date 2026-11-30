@@ -161,7 +161,7 @@ main{max-width:1120px}
 <div class="actions"><button class="btn primary" id="generateAnimation" type="button">✦ Створити відео</button></div>
 <div id="animationStatus" class="status" role="status" aria-live="polite"></div>
 <video id="animationVideo" class="hidden" controls playsinline style="width:100%;max-height:480px;border-radius:12px;margin-top:14px;background:#090812"></video>
-<a id="animationDownload" class="btn hidden" style="display:inline-block;margin-top:12px" download="animora-scene-01.mp4">Завантажити кліп 1 (MP4)</a><div id="animationClips" class="result"></div>
+<a id="animationDownload" class="btn hidden" style="display:inline-block;margin-top:12px" download="animora-scene-01.mp4">Завантажити кліп 1 (MP4)</a><div id="animationClips" class="result"></div><h3 style="margin-top:22px">Моя бібліотека відео</h3><p class="muted">Готові MP4 зберігаються локально в цьому браузері та залишаються після перезавантаження сайту.</p><div id="savedVideoGallery" class="result">Завантаження бібліотеки…</div>
 </div>
 <div class="actions"><button class="btn" id="downloadProject">Завантажити проєкт (.json)</button><button class="btn" id="saveCloudButton">Зберегти в акаунті</button><button class="btn" id="listCloudButton">Мої хмарні проєкти</button><button class="btn primary" id="restart">Створити ще один</button></div><div id="cloudProjects" class="result"></div>
 </div>
@@ -297,14 +297,55 @@ $('animationImage').addEventListener('change',()=>{
  }
  animationObjectUrl=URL.createObjectURL(file);preview.src=animationObjectUrl;preview.classList.remove('hidden');$('animationStatus').textContent='Зображення готове.';
 });
-function getVideoUrl(fileData){
- if(!fileData)return '';
- if(typeof fileData==='string')return 'https://cbensimon-wan2-2-fp8da-aoti-preview2.hf.space/gradio_api/file='+fileData;
+const VIDEO_SPACE='https://cbensimon-wan2-2-fp8da-aoti-preview2.hf.space';
+function getVideoUrl(fileData,depth=0){
+ if(!fileData||depth>5)return '';
+ if(typeof fileData==='string')return fileData.startsWith('http')?fileData:VIDEO_SPACE+'/gradio_api/file='+fileData;
+ if(Array.isArray(fileData)){for(const item of fileData){const found=getVideoUrl(item,depth+1);if(found)return found}return ''}
  if(typeof fileData==='object'){
-  if(fileData.url)return fileData.url;
-  if(fileData.path)return 'https://cbensimon-wan2-2-fp8da-aoti-preview2.hf.space/gradio_api/file='+fileData.path;
+  for(const key of ['url','path','video','file','output','data','value']){
+   if(fileData[key]){const found=getVideoUrl(fileData[key],depth+1);if(found)return found}
+  }
  }
  return '';
+}
+let videoDbPromise;
+function openVideoDB(){
+ if(!('indexedDB' in window))return Promise.reject(new Error('Браузер не підтримує локальне сховище відео.'));
+ if(videoDbPromise)return videoDbPromise;
+ videoDbPromise=new Promise((resolve,reject)=>{
+  const req=indexedDB.open('ANIMORA_VIDEO_LIBRARY',1);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('clips'))db.createObjectStore('clips',{keyPath:'id'})};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Не вдалося відкрити сховище відео.'));
+ });
+ return videoDbPromise;
+}
+async function saveVideoClip(url,index,blobOverride){
+ const blob=blobOverride||await (async()=>{const response=await fetch(url);if(!response.ok)throw new Error('Не вдалося завантажити MP4 для збереження (HTTP '+response.status+').');return response.blob()})();
+ if(!blob.size)throw new Error('Відеосервіс повернув порожній MP4.');
+ const db=await openVideoDB();
+ const record={id:Date.now()+'-'+Math.random().toString(36).slice(2),name:'animora-scene-'+String(index).padStart(2,'0')+'.mp4',blob,createdAt:new Date().toISOString(),project:$('seriesName')?.value?.trim()||'Мій серіал',scene:index};
+ await new Promise((resolve,reject)=>{const tx=db.transaction('clips','readwrite');tx.objectStore('clips').add(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Не вдалося записати відео.'))});
+ await renderSavedVideos();
+ return record;
+}
+async function renderSavedVideos(){
+ const host=$('savedVideoGallery');if(!host)return;
+ try{
+  const db=await openVideoDB();
+  const records=await new Promise((resolve,reject)=>{const tx=db.transaction('clips','readonly'),req=tx.objectStore('clips').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)});
+  host.replaceChildren();
+  if(!records.length){host.textContent='Збережених відео поки немає.';return}
+  records.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+  for(const item of records){
+   const card=document.createElement('div');card.className='panel';card.style.marginTop='12px';
+   const heading=document.createElement('h3');heading.textContent=(item.project||'Мій серіал')+' — сцена '+item.scene;
+   const video=document.createElement('video');const objectUrl=URL.createObjectURL(item.blob);video.src=objectUrl;video.controls=true;video.playsInline=true;video.style.cssText='width:100%;max-height:360px;border-radius:12px;background:#090812';
+   const download=document.createElement('a');download.href=objectUrl;download.download=item.name;download.className='btn';download.style.display='inline-block';download.style.marginTop='8px';download.textContent='Завантажити MP4';
+   const remove=document.createElement('button');remove.type='button';remove.className='btn';remove.style.margin='8px';remove.textContent='Видалити';remove.addEventListener('click',async()=>{const db=await openVideoDB();await new Promise((resolve,reject)=>{const tx=db.transaction('clips','readwrite');tx.objectStore('clips').delete(item.id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});renderSavedVideos()});
+   card.append(heading,video,download,remove);host.appendChild(card);
+  }
+ }catch(error){host.textContent='Не вдалося відкрити бібліотеку відео: '+(error.message||String(error))}
 }
 async function readAnimationStream(stream){
  const reader=stream.getReader(),decoder=new TextDecoder();let buffer='';
@@ -314,12 +355,15 @@ async function readAnimationStream(stream){
   const events=buffer.split(/\r?\n\r?\n/);buffer=events.pop()||'';
   for(const raw of events){
    const name=(raw.match(/^event:\s*(.+)$/m)||[])[1]||'message';
-   const data=(raw.match(/^data:\s*(.*)$/m)||[])[1]||'';
-   if(name==='error')throw new Error(data||'Помилка генерації на сервері.');
+   const data=(raw.match(/^data:\s*([\\s\\S]*)$/m)||[])[1]||'';
+   if(name==='error'){
+    let detail=data;try{const parsed=JSON.parse(data);detail=parsed==null?'GPU-сервер завершив завдання з null без пояснення.':(typeof parsed==='string'?parsed:JSON.stringify(parsed))}catch{}
+    throw new Error(detail||'GPU-сервер повідомив про помилку без деталей.');
+   }
    if(name==='complete'){
-    let payload;try{payload=JSON.parse(data)}catch{throw new Error('Сервер повернув некоректний результат.')}
-    const url=getVideoUrl(Array.isArray(payload)?payload[0]:payload);
-    if(!url)throw new Error('Генерація завершилась, але посилання на MP4 не отримано.');
+    let payload;try{payload=JSON.parse(data)}catch{throw new Error('Сервер повернув некоректний результат: '+data.slice(0,180))}
+    const url=getVideoUrl(payload);
+    if(!url)throw new Error('GPU-сервер завершив завдання, але не повернув файл MP4. Відповідь: '+JSON.stringify(payload).slice(0,220));
     return url;
    }
    if(name==='generating')$('animationStatus').textContent='GPU обробляє кадри. Зачекай, будь ласка…';
@@ -358,7 +402,7 @@ $('generateAnimation').addEventListener('click',async()=>{
    }
    completed++;$('animationStatus').textContent='Готово сцен: '+completed+' із '+scenes.length+'.';
   }
-  $('animationStatus').textContent='Готово! Створено '+completed+' коротких кліпів. Завантаж їх окремо та змонтуй у послідовний епізод.';
+  $('animationStatus').textContent='Готово! Створено й збережено '+completed+' кліпів із '+scenes.length+'. Вони доступні в «Моя бібліотека відео».';
  }catch(error){
   $('animationStatus').textContent='Створено кліпів: '+completed+' із '+scenes.length+'. '+(error instanceof Error?error.message:String(error));
  }finally{btn.disabled=false;btn.textContent='✦ Створити відео'}

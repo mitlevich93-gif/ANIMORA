@@ -183,9 +183,17 @@ function translateNode(node,lang){
  const original=originalNodes.get(node), trimmed=original.trim();
  if(!trimmed)return;
  const key=trimmed.replace(/\s+/g,' ');
- const translated=translations[lang]?.[trimmed] ?? translations[lang]?.[key];
- if(translated!==undefined) node.nodeValue=original.replace(trimmed,translated);
- else node.nodeValue=original;
+ const dictionary=translations[lang]||{};
+ const translated=dictionary[trimmed] ?? dictionary[key];
+ if(translated!==undefined){node.nodeValue=original.replace(trimmed,translated);return;}
+ // Translate phrases embedded in text nodes too (for example "👤 Акаунт").
+ let output=original;
+ const entries=Object.entries(dictionary).sort((a,b)=>b[0].length-a[0].length);
+ for(const [source,target] of entries){
+  if(source.length<3)continue;
+  if(output.includes(source))output=output.split(source).join(target);
+ }
+ node.nodeValue=output;
 }
 function translateElement(el,lang){
  const attrs=['placeholder','aria-label','title'];

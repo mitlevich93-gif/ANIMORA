@@ -46,13 +46,13 @@ async function getAvailableModels(apiKey) {
   }
   const names = (data.models || [])
     .filter(model => (model.supportedGenerationMethods || []).includes("generateContent"))
-    .map(model => (model.name || "").replace(/^models\\//, ""))
+    .map(model => (model.name || "").replace("models/", ""))
     .filter(name => /flash/i.test(name) && !/embedding|audio|image|tts/i.test(name));
   const priority = name => {
-    if (/gemini-2\\.5-flash(?!-lite)/i.test(name)) return 0;
-    if (/gemini-2\\.0-flash(?!-lite)/i.test(name)) return 1;
-    if (/gemini-1\\.5-flash/i.test(name)) return 2;
-    if (/flash-lite/i.test(name)) return 3;
+    if (name.includes("gemini-2.5-flash") && !name.includes("lite")) return 0;
+    if (name.includes("gemini-2.0-flash") && !name.includes("lite")) return 1;
+    if (name.includes("gemini-1.5-flash")) return 2;
+    if (name.includes("flash-lite")) return 3;
     return 4;
   };
   return [...new Set(names)].sort((a, b) => priority(a) - priority(b)).slice(0, 6);

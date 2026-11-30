@@ -355,7 +355,7 @@ async function readAnimationStream(stream){
   const events=buffer.split(/\r?\n\r?\n/);buffer=events.pop()||'';
   for(const raw of events){
    const name=(raw.match(/^event:\s*(.+)$/m)||[])[1]||'message';
-   const data=(raw.match(/^data:\s*([\\s\\S]*)$/m)||[])[1]||'';
+   const data=raw.split(/\r?\n/).filter(line=>line.startsWith('data:')).map(line=>line.slice(5).trimStart()).join('\n');
    if(name==='error'){
     let detail=data;try{const parsed=JSON.parse(data);detail=parsed==null?'GPU-сервер завершив завдання з null без пояснення.':(typeof parsed==='string'?parsed:JSON.stringify(parsed))}catch{}
     throw new Error(detail||'GPU-сервер повідомив про помилку без деталей.');
@@ -391,7 +391,7 @@ $('generateAnimation').addEventListener('click',async()=>{
    if(!response.ok||!response.body){let message='HTTP '+response.status;try{const e=await response.json();message=e.error||message}catch{}throw new Error('Сцена '+(i+1)+': '+message)}
    const url=await readAnimationStream(response.body);
    $('animationStatus').textContent='Сцену '+(i+1)+' створено. Зберігаємо MP4 у бібліотеку…';
-   try{await saveVideoClip(url,i+1)}catch(saveError){throw new Error('Кліп створено, але не збережено в бібліотеці: '+(saveError.message||String(saveError)))}
+   try{await saveVideoClip(url,i+1)}catch(saveError){$('animationStatus').textContent='Кліп '+(i+1)+' створено, але не вдалося зберегти його локально: '+(saveError.message||String(saveError))}
    if(i===0){
     $('animationVideo').src=url;$('animationVideo').classList.remove('hidden');
     $('animationDownload').href=url;$('animationDownload').download='animora-scene-01.mp4';$('animationDownload').classList.remove('hidden');

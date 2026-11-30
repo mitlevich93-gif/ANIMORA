@@ -304,7 +304,24 @@ window.ANIMORA_LANGUAGE_NAME=()=>languageNames[languageSelect.value]||languageNa
 const API='https://animora.mitlevich93.workers.dev/api/chat';
 const $=id=>document.getElementById(id);
 let stage=0,theme='',project={createdAt:new Date().toISOString()};
-function showStage(n){stage=Math.max(0,Math.min(4,n));for(let i=0;i<5;i++)$('stage'+i).classList.toggle('hidden',i!==stage);document.querySelectorAll('.step').forEach((e,i)=>{e.classList.toggle('active',i===stage);e.classList.toggle('done',i<stage)});$('progressBar').style.width=((stage+1)*20)+'%';$('back').classList.toggle('hidden',stage===0||stage===4);$('next').classList.toggle('hidden',stage===4);$('next').textContent=stage===3?'Завершити →':'Далі →';$('status').textContent='';const lang=$('language')?.value||'uk';if(typeof window.applyAnimoraLanguage==='function')window.applyAnimoraLanguage(lang);}
+function showStage(n){
+ stage=Math.max(0,Math.min(4,n));
+ for(let i=0;i<5;i++)$('stage'+i).classList.toggle('hidden',i!==stage);
+ document.querySelectorAll('.step').forEach((e,i)=>{e.classList.toggle('active',i===stage);e.classList.toggle('done',i<stage)});
+ $('progressBar').style.width=((stage+1)*20)+'%';
+ $('back').classList.toggle('hidden',stage===0||stage===4);
+ $('next').classList.toggle('hidden',stage===4);
+ $('next').textContent=stage===3?'Завершити →':'Далі →';
+ $('status').textContent='';
+ const page='stage-'+stage,url=new URL(location.href);url.hash=page;history.pushState({animoraPage:page},'',url);
+ const lang=$('language')?.value||'uk';if(typeof window.applyAnimoraLanguage==='function')window.applyAnimoraLanguage(lang);
+ $('wizard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+window.addEventListener('popstate',()=>{
+ const match=(location.hash||'').match(/^#stage-([0-4])$/);
+ if(match){$('wizard').classList.remove('hidden');const n=Number(match[1]);stage=n;for(let i=0;i<5;i++)$('stage'+i).classList.toggle('hidden',i!==stage);document.querySelectorAll('.step').forEach((e,i)=>{e.classList.toggle('active',i===stage);e.classList.toggle('done',i<stage)});$('progressBar').style.width=((stage+1)*20)+'%';$('back').classList.toggle('hidden',stage===0||stage===4);$('next').classList.toggle('hidden',stage===4);$('next').textContent=stage===3?'Завершити →':'Далі →';}
+ else {$('wizard').classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'})}
+});
 function setStatus(s){$('status').textContent=s}
 function getAnswer(data){if(typeof data==='string')return data;if(!data||typeof data!=='object')return '';for(const k of ['answer','message','text','content','response','output'])if(typeof data[k]==='string'&&data[k].trim())return data[k].trim();if(data.candidates?.[0]?.content?.parts){return data.candidates[0].content.parts.map(p=>p.text||'').join('\n').trim()}return ''}
 async function askAI(prompt,button){const old=button.textContent;button.disabled=true;button.textContent='ANIMORA AI працює...';setStatus('Звертаюся до ANIMORA AI…');try{const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:prompt})});const raw=await response.text();if(!raw.trim())throw new Error('Сервер повернув порожню відповідь. Перевір Worker /api/chat.');let data;try{data=JSON.parse(raw)}catch(e){throw new Error('Сервер повернув не JSON: '+raw.slice(0,180))}if(!response.ok){const attempts=Array.isArray(data.attemptedModels)?' Деталі: '+data.attemptedModels.map(x=>x.model+' ('+x.status+'): '+(x.error||'без деталей')).join(' | '):'';throw new Error((data.error||data.message||('Помилка сервера '+response.status))+attempts)}const answer=getAnswer(data);if(!answer)throw new Error(data.error||'AI відповів без тексту.');setStatus('Готово. Відповідь отримано.');return answer}catch(e){setStatus('Помилка ANIMORA AI: '+e.message);return ''}finally{button.disabled=false;button.textContent=old}}
@@ -437,10 +454,17 @@ $('generateAnimation').addEventListener('click',async()=>{
 renderSavedVideos();
 function updateTimeEstimate(){const count=Math.max(1,Math.min(100,Number($('episodeCount').value)||1));const minutes=Math.max(1,Math.min(60,Number($('episodeMinutes').value)||1));const rate=Number($('animationQuality').value)||25;const voice=$('includeVoice').checked;const total=count*minutes*rate+(count*8)+(voice?count*minutes*5:0);const h=Math.floor(total/60),m=total%60;$('timeEstimate').textContent='Орієнтовний час планового виробництва: '+(h?h+' год ':'')+m+' хв. Оцінка буде уточнюватися після підключення реального рушія анімації та вимірювання швидкості генерації.'}
 ['episodeCount','episodeMinutes','animationQuality','includeVoice'].forEach(id=>$(id).addEventListener('input',updateTimeEstimate));updateTimeEstimate();
-$('begin').addEventListener('click',()=>{$('wizard').classList.remove('hidden');$('wizard').scrollIntoView({behavior:'smooth'});showStage(0)});
+$('begin').addEventListener('click',()=>{$('wizard').classList.remove('hidden');showStage(0)});
 $('themes').addEventListener('click',e=>{const b=e.target.closest('[data-theme]');if(!b)return;theme=b.dataset.theme;document.querySelectorAll('[data-theme]').forEach(x=>x.classList.toggle('selected',x===b))});
 $('back').addEventListener('click',()=>showStage(stage-1));
-$('next').addEventListener('click',()=>{if(stage===0&&!theme){setStatus('Спочатку обери тему серіалу.');return}if(stage===3){project={...project,name:$('seriesName').value.trim()||'Мій мультсеріал',theme,idea:$('extraIdea').value,story:$('storyEdit').value,characters:$('charactersEdit').value,script:$('scriptEdit').value};localStorage.setItem('animora_last_project',JSON.stringify(project));$('finalResult').textContent='Назва: '+project.name+'\nТема: '+theme+'\n\nСЮЖЕТ\n'+project.story+'\n\nПЕРСОНАЖІ\n'+project.characters+'\n\nСЦЕНАРІЙ\n'+project.script;showStage(4);return}showStage(stage+1)});
+$('next').addEventListener('click',()=>{
+ if(stage===0&&!theme){setStatus('Спочатку обери тему серіалу.');return}
+ if(stage===1&&!$('storyEdit').value.trim()){setStatus('Спочатку створи або впиши сюжет.');return}
+ if(stage===2&&!$('charactersEdit').value.trim()){setStatus('Спочатку створи або впиши персонажів.');return}
+ if(stage===3&&!$('scriptEdit').value.trim()){setStatus('Спочатку створи або впиши сценарій.');return}
+ if(stage===3){project={...project,name:$('seriesName').value.trim()||'Мій мультсеріал',theme,idea:$('extraIdea').value,story:$('storyEdit').value,characters:$('charactersEdit').value,script:$('scriptEdit').value};localStorage.setItem('animora_last_project',JSON.stringify(project));$('finalResult').textContent='Назва: '+project.name+'\nТема: '+theme+'\n\nСЮЖЕТ\n'+project.story+'\n\nПЕРСОНАЖІ\n'+project.characters+'\n\nСЦЕНАРІЙ\n'+project.script;showStage(4);return}
+ showStage(stage+1);
+});
 $('generateStory').addEventListener('click',async function(){if(!theme){setStatus('Повернись і обери тему.');return}const p='Ти сценарист ANIMORA. Відповідай мовою сайту ('+window.ANIMORA_LANGUAGE_NAME()+'). Створи оригінальну концепцію мультсеріалу. Тема: '+theme+'. Назва: '+$('seriesName').value+'. Додаткові побажання: '+$('extraIdea').value+'. Дай назву, короткий опис світу, головну зав’язку, конфлікт і арку першого сезону. Відповідь структуровано.';const a=await askAI(p,this);if(a){$('storyEdit').value=a;$('storyResult').textContent=a}});
 $('generateCharacters').addEventListener('click',async function(){const story=$('storyEdit').value.trim();if(!story){setStatus('Спочатку створи або впиши сюжет.');return}const a=await askAI('Ти дизайнер персонажів ANIMORA. Мовою сайту ('+window.ANIMORA_LANGUAGE_NAME()+') створи 3-5 головних персонажів для серіалу з таким сюжетом:\n'+story+'\nДля кожного вкажи ім’я, роль, зовнішність, характер, здібності та мотивацію. Збережи логічну узгодженість.',this);if(a){$('charactersEdit').value=a;$('charactersResult').textContent=a}});
 $('generateCharacterArt').addEventListener('click',async function(){

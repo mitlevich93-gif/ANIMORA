@@ -197,8 +197,21 @@ export default {
       if (request.method !== "POST") return json({ error: "Method not allowed. Use POST." }, 405);
       try {
         const form = await request.formData();
-        const image = form.get("image");
-        if (!(image instanceof File)) return json({ error: "Завантаж зображення персонажа (PNG, JPG або WEBP)." }, 400);
+        let image = form.get("image");
+        if (!(image instanceof File)) {
+          const imageUrl = String(form.get("imageUrl") || "");
+          let parsedImageUrl;
+          try { parsedImageUrl = new URL(imageUrl); } catch { return json({ error: "Обери створене зображення персонажа або завантаж файл." }, 400); }
+          if (parsedImageUrl.protocol !== "https:" || parsedImageUrl.hostname !== "image.pollinations.ai") {
+            return json({ error: "Дозволені лише зображення персонажів, створені в ANIMORA." }, 400);
+          }
+          const imageResponse = await fetch(parsedImageUrl.toString());
+          if (!imageResponse.ok) return json({ error: "Не вдалося отримати зображення персонажа. Спробуй створити його ще раз." }, 502);
+          const imageBlob = await imageResponse.blob();
+          if (!imageBlob.type.startsWith("image/")) return json({ error: "Сервіс повернув файл, який не є зображенням." }, 502);
+          if (imageBlob.size > 8 * 1024 * 1024) return json({ error: "Зображення має бути не більше 8 МБ." }, 413);
+          image = new File([imageBlob], "animora-character.png", { type: imageBlob.type || "image/png" });
+        }
         if (!image.type.startsWith("image/")) return json({ error: "Файл має бути зображенням." }, 400);
         if (image.size > 8 * 1024 * 1024) return json({ error: "Зображення має бути не більше 8 МБ." }, 413);
         const prompt = String(form.get("prompt") || "").trim();

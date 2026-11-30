@@ -156,12 +156,12 @@ main{max-width:1120px}
 <p class="muted">Wan 2.2 оживить обраний або завантажений образ. Поточний рушій створює окремі короткі кліпи до 4,5 секунди; довгі серії потребують монтажу багатьох сцен. Публічний безкоштовний GPU може мати чергу.</p>
 <div class="field"><label for="animationImage">Зображення персонажа (PNG, JPG або WEBP, до 8 МБ)</label><input id="animationImage" type="file" accept="image/png,image/jpeg,image/webp"></div>
 <img id="animationPreview" class="hidden" alt="Попередній перегляд персонажа" style="display:block;max-width:220px;max-height:220px;object-fit:contain;border-radius:12px;margin-top:12px;border:1px solid var(--line)">
-<div class="field"><label for="animationPrompt">Що має відбуватися у сцені?</label><textarea id="animationPrompt" style="min-height:100px" placeholder="Наприклад: герой повільно повертає голову, його волосся та одяг коливаються на вітрі, камера плавно наближається."></textarea></div>
+<div class="field"><label for="animationPrompt">Що має відбуватися у сцені?</label><textarea id="animationPrompt" style="min-height:120px" placeholder="Сцена 1: герой повертає голову, волосся коливається на вітрі.&#10;---&#10;Сцена 2: камера наближається, герой робить крок уперед."></textarea><p class="muted">Одна сцена — один короткий кліп до 4,5 секунди. Щоб створити послідовність, розділяй описи окремим рядком із трьома дефісами (---). До 12 сцен за один запуск. Кліпи будуть доступні окремо.</p></div>
 <div class="field"><label for="animationDuration">Тривалість</label><select id="animationDuration"><option value="2">2 секунди</option><option value="3.5" selected>3,5 секунди</option><option value="4.5">4,5 секунди</option></select></div>
 <div class="actions"><button class="btn primary" id="generateAnimation" type="button">✦ Створити відео</button></div>
 <div id="animationStatus" class="status" role="status" aria-live="polite"></div>
 <video id="animationVideo" class="hidden" controls playsinline style="width:100%;max-height:480px;border-radius:12px;margin-top:14px;background:#090812"></video>
-<a id="animationDownload" class="btn hidden" style="display:inline-block;margin-top:12px" download="animora-scene.mp4">Скачать видео MP4</a>
+<a id="animationDownload" class="btn hidden" style="display:inline-block;margin-top:12px" download="animora-scene-01.mp4">Завантажити кліп 1 (MP4)</a><div id="animationClips" class="result"></div>
 </div>
 <div class="actions"><button class="btn" id="downloadProject">Завантажити проєкт (.json)</button><button class="btn" id="saveCloudButton">Зберегти в акаунті</button><button class="btn" id="listCloudButton">Мої хмарні проєкти</button><button class="btn primary" id="restart">Створити ще один</button></div><div id="cloudProjects" class="result"></div>
 </div>
@@ -323,22 +323,41 @@ async function readAnimationStream(stream){
  throw new Error('З’єднання завершилося до отримання відео. Спробуй ще раз.');
 }
 $('generateAnimation').addEventListener('click',async()=>{
- const image=$('animationImage').files?.[0],selectedImage=window.ANIMORA_SELECTED_CHARACTER_IMAGE||'',prompt=$('animationPrompt').value.trim();
+ const image=$('animationImage').files?.[0],selectedImage=window.ANIMORA_SELECTED_CHARACTER_IMAGE||'';
+ const scenes=$('animationPrompt').value.split(/^\\s*---\\s*$/m).map(s=>s.trim()).filter(Boolean);
  if(!image&&!selectedImage){$('animationStatus').textContent='Спочатку створи образ персонажа та натисни «Використовувати для анімації» або завантаж своє фото.';return}
- if(!prompt){$('animationStatus').textContent='Опиши рух персонажа у сцені.';return}
+ if(!scenes.length){$('animationStatus').textContent='Опиши рух персонажа у сцені.';return}
+ if(scenes.length>12){$('animationStatus').textContent='За один запуск можна створити не більше 12 сцен. Розділи серію на кілька запусків.';return}
+ if(scenes.some(s=>s.length>1500)){$('animationStatus').textContent='Опис кожної сцени має бути не довшим за 1500 символів.';return}
  const btn=$('generateAnimation');btn.disabled=true;btn.textContent='⏳ Генеруємо…';
- $('animationStatus').textContent='Завантажуємо зображення та ставимо сцену в безкоштовну GPU-чергу…';
- $('animationVideo').classList.add('hidden');$('animationDownload').classList.add('hidden');
+ $('animationVideo').pause();$('animationVideo').removeAttribute('src');$('animationVideo').classList.add('hidden');
+ $('animationDownload').removeAttribute('href');$('animationDownload').classList.add('hidden');$('animationClips').replaceChildren();
+ let completed=0;
  try{
-  const form=new FormData();if(image)form.append('image',image);else form.append('imageUrl',selectedImage);form.append('prompt',prompt);form.append('duration',String(Number($('animationDuration').value)));form.append('steps','6');
-  const response=await fetch(ANIMATE_API,{method:'POST',body:form});
-  if(!response.ok||!response.body){let message='HTTP '+response.status;try{const e=await response.json();message=e.error||message}catch{}throw new Error(message)}
-  const url=await readAnimationStream(response.body);
-  $('animationVideo').src=url;$('animationVideo').classList.remove('hidden');$('animationDownload').href=url;$('animationDownload').classList.remove('hidden');
-  $('animationStatus').textContent='Готово! Перша анімована сцена створена.';
- }catch(error){$('animationStatus').textContent='Не вдалося створити відео: '+(error instanceof Error?error.message:String(error));}
- finally{btn.disabled=false;btn.textContent='✦ Створити відео'}
-});
+  for(let i=0;i<scenes.length;i++){
+   $('animationStatus').textContent='Сцена '+(i+1)+' із '+scenes.length+': очікуємо на безкоштовну GPU-чергу…';
+   const form=new FormData();if(image)form.append('image',image);else form.append('imageUrl',selectedImage);
+   form.append('prompt',scenes[i]);form.append('duration',String(Number($('animationDuration').value)));form.append('steps','6');
+   const response=await fetch(ANIMATE_API,{method:'POST',body:form});
+   if(!response.ok||!response.body){let message='HTTP '+response.status;try{const e=await response.json();message=e.error||message}catch{}throw new Error('Сцена '+(i+1)+': '+message)}
+   const url=await readAnimationStream(response.body);
+   if(i===0){
+    $('animationVideo').src=url;$('animationVideo').classList.remove('hidden');
+    $('animationDownload').href=url;$('animationDownload').download='animora-scene-01.mp4';$('animationDownload').classList.remove('hidden');
+   }else{
+    const card=document.createElement('div');card.className='panel';card.style.marginTop='14px';
+    const title=document.createElement('h3');title.textContent='Сцена '+(i+1);
+    const video=document.createElement('video');video.src=url;video.controls=true;video.playsInline=true;video.style.cssText='width:100%;max-height:420px;border-radius:12px;background:#090812';
+    const link=document.createElement('a');link.href=url;link.download='animora-scene-'+String(i+1).padStart(2,'0')+'.mp4';link.className='btn';link.style.display='inline-block';link.style.marginTop='10px';link.textContent='Завантажити кліп '+(i+1)+' (MP4)';
+    card.append(title,video,link);$('animationClips').appendChild(card);
+   }
+   completed++;$('animationStatus').textContent='Готово сцен: '+completed+' із '+scenes.length+'.';
+  }
+  $('animationStatus').textContent='Готово! Створено '+completed+' коротких кліпів. Завантаж їх окремо та змонтуй у послідовний епізод.';
+ }catch(error){
+  $('animationStatus').textContent='Створено кліпів: '+completed+' із '+scenes.length+'. '+(error instanceof Error?error.message:String(error));
+ }finally{btn.disabled=false;btn.textContent='✦ Створити відео'}
+ });
 function updateTimeEstimate(){const count=Math.max(1,Math.min(100,Number($('episodeCount').value)||1));const minutes=Math.max(1,Math.min(60,Number($('episodeMinutes').value)||1));const rate=Number($('animationQuality').value)||25;const voice=$('includeVoice').checked;const total=count*minutes*rate+(count*8)+(voice?count*minutes*5:0);const h=Math.floor(total/60),m=total%60;$('timeEstimate').textContent='Орієнтовний час планового виробництва: '+(h?h+' год ':'')+m+' хв. Оцінка буде уточнюватися після підключення реального рушія анімації та вимірювання швидкості генерації.'}
 ['episodeCount','episodeMinutes','animationQuality','includeVoice'].forEach(id=>$(id).addEventListener('input',updateTimeEstimate));updateTimeEstimate();
 $('begin').addEventListener('click',()=>{$('wizard').classList.remove('hidden');$('wizard').scrollIntoView({behavior:'smooth'});showStage(0)});

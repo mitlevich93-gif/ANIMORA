@@ -59,7 +59,7 @@ export default {
 
       try {
         const upstream = await fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
           {
             method: "POST",
             headers: {
@@ -106,7 +106,7 @@ export default {
           }, 502);
         }
 
-        return json({ answer, model: "gemini-2.5-flash" });
+        return json({ answer, model: "gemini-3.8-flash" });
       } catch (error) {
         return json({
           error: "Could not reach Gemini API.",

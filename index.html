@@ -364,7 +364,10 @@ $('generateCharacterArt').addEventListener('click',async function(){
    const img=document.createElement('img');img.alt='Образ персонажа '+title.textContent;img.loading='lazy';img.style.cssText='width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#11101d';
    const prompt=String(item.prompt).slice(0,900);img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=768&height=1024&nologo=true';
    img.onerror=()=>{img.alt='Не вдалося завантажити зображення';img.style.display='none';const note=document.createElement('p');note.className='muted';note.textContent='Сервіс генерації зображень тимчасово недоступний.';card.appendChild(note)};
-   const caption=document.createElement('p');caption.className='small';caption.textContent='AI-концепт персонажа';card.append(title,img,caption);$('characterArtGallery').appendChild(card);
+   const caption=document.createElement('p');caption.className='small';caption.textContent='AI-концепт персонажа';
+   const download=document.createElement('button');download.type='button';download.className='btn';download.textContent='⬇ Скачать изображение';
+   download.addEventListener('click',async()=>{const oldText=download.textContent;download.disabled=true;download.textContent='⏳ Подготовка…';try{const response=await fetch(img.src);if(!response.ok)throw new Error('download');const blob=await response.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(String(item.name||'animora-character').replace(/[^a-z0-9а-яё_-]+/gi,'-').replace(/^-|-$/g,'')||'animora-character')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(e){window.open(img.src,'_blank','noopener');$('characterArtStatus').textContent='Не вдалося завантажити напряму — зображення відкрито в новій вкладці, збережи його звідти.'}finally{download.disabled=false;download.textContent=oldText}});
+   card.append(title,img,caption,download);$('characterArtGallery').appendChild(card);
   }
   $('characterArtStatus').textContent='Описи готові. Зображення завантажуються із зовнішнього безкоштовного сервісу; можливі черги або тимчасові обмеження.';
  }catch(error){$('characterArtStatus').textContent='Не вдалося створити образи: '+(error instanceof Error?error.message:String(error))}

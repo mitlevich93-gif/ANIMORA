@@ -44,18 +44,41 @@ async function getAvailableModels(apiKey) {
   if (!response.ok) {
     throw new Error(data?.error?.message || "Gemini model discovery failed (HTTP " + response.status + ").");
   }
+
   const names = (data.models || [])
     .filter(model => (model.supportedGenerationMethods || []).includes("generateContent"))
-    .map(model => (model.name || "").replace("models/", ""))
-    .filter(name => /flash/i.test(name) && !/embedding|audio|image|tts/i.test(name));
-  const priority = name => {
-    if (name.includes("gemini-2.5-flash") && !name.includes("lite")) return 0;
-    if (name.includes("gemini-2.0-flash") && !name.includes("lite")) return 1;
-    if (name.includes("gemini-1.5-flash")) return 2;
-    if (name.includes("flash-lite")) return 3;
-    return 4;
+    .map(model => (model.name || "").replace(/^models\//, ""))
+    .filter(name =>
+      name &&
+      !/embedding|audio|image|tts|transcrib|lyria|robotics|computer-use|deep-research|antigravity/i.test(name)
+    );
+
+  const preferred = [
+    "gemini-2.5-flash",
+    "gemini-flash-latest",
+    "gemini-2.5-flash-lite",
+    "gemini-flash-lite-latest",
+    "gemini-3.5-flash",
+    "gemini-3.8-flash",
+    "gemini-3.7-flash",
+    "gemini-3.6-flash",
+    "gemini-3-flash-preview",
+    "gemini-3.1-flash-lite",
+    "gemini-3.1-flash-lite-preview",
+    "gemini-2.5-pro",
+    "gemini-pro-latest"
+  ];
+
+  const unique = [...new Set(names)];
+  const rank = name => {
+    const index = preferred.indexOf(name);
+    if (index !== -1) return index;
+    if (/gemini.*flash/i.test(name)) return 20;
+    if (/gemma/i.test(name)) return 30;
+    if (/gemini.*pro/i.test(name)) return 40;
+    return 50;
   };
-  return [...new Set(names)].sort((a, b) => priority(a) - priority(b)).slice(0, 6);
+  return unique.sort((a, b) => rank(a) - rank(b)).slice(0, 12);
 }
 
 export default {
@@ -95,11 +118,8 @@ export default {
       if (request.method !== "POST") {
         return json({ error: "Method not allowed. Use POST." }, 405);
       }
-
       if (!env.GEMINI_API_KEY) {
-        return json({
-          error: "GEMINI_API_KEY is not available to this Worker deployment."
-        }, 500);
+        return json({ error: "GEMINI_API_KEY is not available to this Worker deployment." }, 500);
       }
 
       let body;
@@ -110,57 +130,63 @@ export default {
       }
 
       const message = typeof body?.message === "string" ? body.message.trim() : "";
-      if (!message) {
-        return json({ error: "Message is required." }, 400);
-      }
-      if (message.length > 20000) {
-        return json({ error: "Message is too long (maximum 20000 characters)." }, 413);
-      }
+      if (!message) return json({ error: "Message is required." }, 400);
+      if (message.length > 20000) return json({ error: "Message is too long (maximum 20000 characters)." }, 413);
 
       try {
         const modelCandidates = await getAvailableModels(env.GEMINI_API_KEY);
         if (!modelCandidates.length) {
-          return json({ error: "У цьому Gemini API-ключі не знайдено доступних Flash-моделей із підтримкою generateContent. Перевір доступ до моделей у Google AI Studio." }, 503);
+          return json({ error: "Google API key не має доступних текстових моделей із підтримкою generateContent." }, 503);
         }
+
         const attempts = [];
-        let result = null;
+        let successfulResult = null;
         let usedModel = null;
 
         for (const model of modelCandidates) {
           const attempt = await askGemini(model, message, env.GEMINI_API_KEY);
-          attempts.push({ model, status: attempt.status, error: attempt.ok ? null : (attempt.data?.error?.message || "Request failed") });
+          attempts.push({
+            model,
+            status: attempt.status,
+            error: attempt.ok ? null : (attempt.data?.error?.message || "Request failed").slice(0, 350)
+          });
           if (attempt.ok) {
-            result = attempt;
+            successfulResult = attempt;
             usedModel = model;
             break;
           }
-          result = attempt;
         }
 
-        if (!result?.ok) {
-          const detail = result?.data?.error?.message || "Gemini API request failed.";
+        if (!successfulResult) {
+          const last = attempts[attempts.length - 1];
+          const firstUsefulError = attempts.find(item => item.error)?.error;
           return json({
-            error: detail,
-            upstreamStatus: result?.status || 502,
+            error: firstUsefulError || "All available Gemini models failed.",
+            upstreamStatus: last?.status || 503,
             attemptedModels: attempts
           }, 503);
         }
 
-        const answer = (result.data?.candidates?.[0]?.content?.parts || [])
+        const answer = (successfulResult.data?.candidates?.[0]?.content?.parts || [])
           .map(part => part.text || "")
           .join("\n")
           .trim();
 
         if (!answer) {
           return json({
-            error: result.data?.promptFeedback?.blockReason
-              ? "The request was blocked by Gemini: " + result.data.promptFeedback.blockReason
+            error: successfulResult.data?.promptFeedback?.blockReason
+              ? "The request was blocked by Gemini: " + successfulResult.data.promptFeedback.blockReason
               : "Gemini returned no text.",
-            finishReason: result.data?.candidates?.[0]?.finishReason || null
+            finishReason: successfulResult.data?.candidates?.[0]?.finishReason || null,
+            model: usedModel
           }, 502);
         }
 
-        return json({ answer, model: usedModel, fallbackUsed: usedModel !== "gemini-3.8-flash" });
+        return json({
+          answer,
+          model: usedModel,
+          fallbackUsed: usedModel !== "gemini-2.5-flash"
+        });
       } catch (error) {
         return json({
           error: "Could not reach Gemini API.",
@@ -172,11 +198,7 @@ export default {
     if (url.pathname.startsWith("/api/")) {
       return json({ error: "API endpoint not found." }, 404);
     }
-
-    if (env.ASSETS) {
-      return env.ASSETS.fetch(request);
-    }
-
+    if (env.ASSETS) return env.ASSETS.fetch(request);
     return new Response("ANIMORA assets binding is not configured.", { status: 500 });
   }
 };

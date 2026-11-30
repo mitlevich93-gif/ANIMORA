@@ -324,7 +324,7 @@ async function readAnimationStream(stream){
 }
 $('generateAnimation').addEventListener('click',async()=>{
  const image=$('animationImage').files?.[0],selectedImage=window.ANIMORA_SELECTED_CHARACTER_IMAGE||'';
- const scenes=$('animationPrompt').value.split(/^\\s*---\\s*$/m).map(s=>s.trim()).filter(Boolean);
+ const scenes=$('animationPrompt').value.split(/^\s*---\s*$/m).map(s=>s.trim()).filter(Boolean);
  if(!image&&!selectedImage){$('animationStatus').textContent='Спочатку створи образ персонажа та натисни «Використовувати для анімації» або завантаж своє фото.';return}
  if(!scenes.length){$('animationStatus').textContent='Опиши рух персонажа у сцені.';return}
  if(scenes.length>12){$('animationStatus').textContent='За один запуск можна створити не більше 12 сцен. Розділи серію на кілька запусків.';return}

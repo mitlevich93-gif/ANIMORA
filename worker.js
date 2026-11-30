@@ -68,7 +68,7 @@ export default {
         if (!response.ok) return json({ error: data?.error?.message || "Could not list Gemini models.", upstreamStatus: response.status }, 502);
         const models = (data.models || [])
           .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
-          .map(m => m.name.replace(/^models\\//, ""));
+          .map(m => m.name.replace(/^models\//, ""));
         return json({ ok: true, models });
       } catch (error) {
         return json({ error: error instanceof Error ? error.message : String(error) }, 502);

@@ -250,7 +250,7 @@ export default {
         const negativePrompt = "色调艳丽, 过曝, 静态, 细节模糊不清, 字幕, 画作, 静止, 整体发灰, 最差质量, 低质量, JPEG压缩残留, 多余的手指, 畸形的肢体, 手指融合, 杂乱的背景, 背景人很多, 倒着走";
         const data = [
           fileData, null, prompt, steps, negativePrompt, duration,
-          1, 1, 42, true, 6, "UniPCMultistep", 3.0, 16, false, true
+          1, 1, 42, true, 5, "UniPCMultistep", 3.0, 16, true, true
         ];
         const submitted = await fetch(space + "/gradio_api/call/generate_video", {
           method: "POST",

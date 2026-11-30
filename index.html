@@ -182,7 +182,7 @@ function translateNode(node,lang){
  if(!originalNodes.has(node)) originalNodes.set(node,node.nodeValue);
  const original=originalNodes.get(node), trimmed=original.trim();
  if(!trimmed)return;
- const key=trimmed.replace(/\\s+/g,' ');
+ const key=trimmed.replace(/\s+/g,' ');
  const translated=translations[lang]?.[trimmed] ?? translations[lang]?.[key];
  if(translated!==undefined) node.nodeValue=original.replace(trimmed,translated);
  else node.nodeValue=original;

@@ -70,7 +70,7 @@ main{max-width:1120px}
 </style>
 </head>
 <body>
-<header><div class="logo">ANIMORA</div><button class="btn" id="openAccount" type="button">👤 Акаунт</button><select id="language" aria-label="Мова"><option value="uk">🇺🇦 Українська</option><option value="en">🇬🇧 English</option><option value="pl">🇵🇱 Polski</option><option value="es">🇪🇸 Español</option><option value="de">🇩🇪 Deutsch</option><option value="ja">🇯🇵 日本語</option></select></header>
+<header><div class="logo">ANIMORA</div><button class="btn" id="openAccount" type="button">👤 Акаунт</button><select id="language" aria-label="Мова" onchange="window.applyAnimoraLanguage && window.applyAnimoraLanguage(this.value)"><option value="uk">🇺🇦 Українська</option><option value="en">🇬🇧 English</option><option value="pl">🇵🇱 Polski</option><option value="es">🇪🇸 Español</option><option value="de">🇩🇪 Deutsch</option><option value="ja">🇯🇵 日本語</option></select></header>
 <section id="accountPanel" class="panel hidden" style="max-width:980px;margin:14px auto;padding:18px">
   <h2>Особистий кабінет ANIMORA</h2><p class="muted">Стан: <span id="accountState">Авторизацію ще не підключено</span></p>
   <div class="field"><label for="authName">Ім’я (для реєстрації)</label><input id="authName" autocomplete="name" placeholder="Твоє ім’я"></div>
@@ -216,6 +216,8 @@ languageSelect.addEventListener('change',changeLanguage);
 languageSelect.addEventListener('input',changeLanguage);
 document.addEventListener('change',event=>{if(event.target&&event.target.id==='language')changeLanguage();},true);
 window.applyAnimoraLanguage=applyLanguage;
+languageSelect.onchange=changeLanguage;
+languageSelect.oninput=changeLanguage;
 const observer=new MutationObserver(records=>{
  const lang=languageSelect.value||'uk';
  for(const record of records){

@@ -390,6 +390,8 @@ $('generateAnimation').addEventListener('click',async()=>{
    const response=await fetch(ANIMATE_API,{method:'POST',body:form});
    if(!response.ok||!response.body){let message='HTTP '+response.status;try{const e=await response.json();message=e.error||message}catch{}throw new Error('Сцена '+(i+1)+': '+message)}
    const url=await readAnimationStream(response.body);
+   $('animationStatus').textContent='Сцену '+(i+1)+' створено. Зберігаємо MP4 у бібліотеку…';
+   try{await saveVideoClip(url,i+1)}catch(saveError){throw new Error('Кліп створено, але не збережено в бібліотеці: '+(saveError.message||String(saveError)))}
    if(i===0){
     $('animationVideo').src=url;$('animationVideo').classList.remove('hidden');
     $('animationDownload').href=url;$('animationDownload').download='animora-scene-01.mp4';$('animationDownload').classList.remove('hidden');
@@ -407,6 +409,7 @@ $('generateAnimation').addEventListener('click',async()=>{
   $('animationStatus').textContent='Створено кліпів: '+completed+' із '+scenes.length+'. '+(error instanceof Error?error.message:String(error));
  }finally{btn.disabled=false;btn.textContent='✦ Створити відео'}
  });
+renderSavedVideos();
 function updateTimeEstimate(){const count=Math.max(1,Math.min(100,Number($('episodeCount').value)||1));const minutes=Math.max(1,Math.min(60,Number($('episodeMinutes').value)||1));const rate=Number($('animationQuality').value)||25;const voice=$('includeVoice').checked;const total=count*minutes*rate+(count*8)+(voice?count*minutes*5:0);const h=Math.floor(total/60),m=total%60;$('timeEstimate').textContent='Орієнтовний час планового виробництва: '+(h?h+' год ':'')+m+' хв. Оцінка буде уточнюватися після підключення реального рушія анімації та вимірювання швидкості генерації.'}
 ['episodeCount','episodeMinutes','animationQuality','includeVoice'].forEach(id=>$(id).addEventListener('input',updateTimeEstimate));updateTimeEstimate();
 $('begin').addEventListener('click',()=>{$('wizard').classList.remove('hidden');$('wizard').scrollIntoView({behavior:'smooth'});showStage(0)});

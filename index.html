@@ -219,13 +219,21 @@ function applyLanguage(lang){
 const saved=(()=>{try{return localStorage.getItem('animora_language')}catch(e){return null}})();
 if(saved&&translations[saved])languageSelect.value=saved;
 applyLanguage(languageSelect.value||'uk');
-const changeLanguage=()=>{const chosen=languageSelect.value;applyLanguage(chosen);document.documentElement.dataset.animoraLanguage=chosen;};
+// Publish the handler before wiring the selector so both inline and
+// programmatic changes use exactly the same translation path.
+window.applyAnimoraLanguage=applyLanguage;
+const changeLanguage=()=>{
+ const chosen=translations[languageSelect.value]?languageSelect.value:'uk';
+ languageSelect.value=chosen;
+ applyLanguage(chosen);
+ document.documentElement.dataset.animoraLanguage=chosen;
+};
+languageSelect.removeAttribute('onchange');
+languageSelect.removeAttribute('oninput');
 languageSelect.addEventListener('change',changeLanguage);
 languageSelect.addEventListener('input',changeLanguage);
-document.addEventListener('change',event=>{if(event.target&&event.target.id==='language')changeLanguage();},true);
-window.applyAnimoraLanguage=applyLanguage;
-languageSelect.onchange=changeLanguage;
-languageSelect.oninput=changeLanguage;
+// Re-apply after browser autofill / restored form state.
+requestAnimationFrame(changeLanguage);
 const observer=new MutationObserver(records=>{
  const lang=languageSelect.value||'uk';
  for(const record of records){

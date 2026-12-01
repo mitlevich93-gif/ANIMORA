@@ -399,7 +399,7 @@ async function readAnimationStream(stream){
    const name=(raw.match(/^event:\s*(.+)$/m)||[])[1]||'message';
    const data=raw.split(/\r?\n/).filter(line=>line.startsWith('data:')).map(line=>line.slice(5).trimStart()).join('\n');
    if(name==='error'){
-    let detail=data;try{const parsed=JSON.parse(data);detail=parsed==null?'GPU-сервер відхилив завдання без пояснення (null). ANIMORA використовує швидкий режим Wan 2.2 і Safe Mode; можливо, безкоштовна GPU-черга тимчасово перевантажена. Спробуй повторити генерацію трохи пізніше.':(typeof parsed==='string'?parsed:JSON.stringify(parsed))}catch{}
+    let detail=data;try{const parsed=JSON.parse(data);detail=parsed==null?'GPU-сервер повернув null. Це може бути не перевантаження черги, а добовий ліміт Hugging Face ZeroGPU: поточний Wan 2.2 працює на xlarge, який витрачає квоту вдвічі швидше. ANIMORA вже зменшує тривалість кліпу до 3,5 с і вимикає Safe Mode, щоб знизити запит. Безкоштовна квота не гарантує генерацію всіх 30 сцен за один запуск.':(typeof parsed==='string'?parsed:JSON.stringify(parsed))}catch{}
     throw new Error(detail||'GPU-сервер повідомив про помилку без деталей.');
    }
    if(name==='complete'){

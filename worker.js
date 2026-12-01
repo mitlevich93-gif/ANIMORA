@@ -114,6 +114,23 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/character-image") {
+      if (request.method !== "POST") return json({ error: "Method not allowed. Use POST." }, 405);
+      if (!env.AI) return json({ error: "Workers AI не підключений до Worker. Перевір AI binding у Cloudflare." }, 503);
+      let body;
+      try { body = await request.json(); } catch { return json({ error: "Request body must be valid JSON." }, 400); }
+      const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
+      if (!prompt) return json({ error: "Prompt is required." }, 400);
+      if (prompt.length > 2000) return json({ error: "Prompt is too long (maximum 2000 characters)." }, 413);
+      try {
+        const result = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 4 });
+        if (!result?.image) return json({ error: "Workers AI не повернув зображення персонажа." }, 502);
+        return json({ ok: true, image: result.image, mimeType: "image/jpeg" });
+      } catch (error) {
+        return json({ error: "Помилка Cloudflare Workers AI: " + (error instanceof Error ? error.message : String(error)) }, 502);
+      }
+    }
+
     if (url.pathname === "/api/chat") {
       if (request.method !== "POST") {
         return json({ error: "Method not allowed. Use POST." }, 405);

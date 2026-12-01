@@ -446,9 +446,22 @@ $('generateAnimation').addEventListener('click',async()=>{
    $('animationStatus').textContent='Сцена '+(i+1)+' із '+scenes.length+': очікуємо на безкоштовну GPU-чергу…';
    const form=new FormData();if(image)form.append('image',image);else form.append('imageUrl',selectedImage);
    const castMode=selectedCast.length>1;const castNames=selectedCast.map(x=>x.name).join(', ');const motionPrompt=(castMode?'Animate ALL characters visible in the reference image together as one cast. Keep every selected character visible in the same scene, preserve each distinct face, hairstyle, body proportions, clothing and colors. Do not merge, replace, duplicate or omit any character. ':'Animate the exact character shown in the input image. Preserve the same face, hairstyle, body proportions, clothing and colors throughout the clip. ')+'Natural fluid full-body motion with believable weight and momentum, expressive faces and gestures, coordinated limbs, cinematic camera movement, consistent lighting and background, smooth continuous action, detailed animated film look, no frozen pose, no morphing, no extra limbs, no character redesign. '+(castMode?'Selected cast: '+castNames+'. ':'')+'Action: '+scenes[i];if(motionPrompt.length>1500)throw new Error('Опис сцени разом з інструкцією збереження зовнішності перевищує 1500 символів. Скороти опис сцени '+(i+1)+'.');form.append('prompt',motionPrompt);form.append('duration',String(Number($('animationDuration').value)));form.append('steps','4');
-   const response=await fetch(ANIMATE_API,{method:'POST',body:form});
-   if(!response.ok||!response.body){let message='HTTP '+response.status;try{const e=await response.json();message=e.error||message}catch{}throw new Error('Сцена '+(i+1)+': '+message)}
-   const url=await readAnimationStream(response.body);
+   let url='';
+   for(let attempt=0;attempt<3;attempt++){
+    const response=await fetch(ANIMATE_API,{method:'POST',body:form});
+    if(!response.ok||!response.body){let message='HTTP '+response.status;try{const e=await response.json();message=e.error||message}catch{}throw new Error('Сцена '+(i+1)+': '+message)}
+    try{
+     url=await readAnimationStream(response.body);
+     break;
+    }catch(error){
+     const isEmptyGpuResult=/без результату \(null\)|порожній результат/i.test(error.message||'');
+     if(!isEmptyGpuResult||attempt===2)throw error;
+     const waitSeconds=15*(attempt+1);
+     $('animationStatus').textContent='GPU повернув порожній результат для сцени '+(i+1)+'. Автоматично повторюю спробу через '+waitSeconds+' секунд ('+(attempt+2)+' із 3)…';
+     await new Promise(resolve=>setTimeout(resolve,waitSeconds*1000));
+    }
+   }
+   if(!url)throw new Error('Не вдалося отримати відео після трьох спроб.');
    $('animationStatus').textContent='Сцену '+(i+1)+' створено. Зберігаємо MP4 у бібліотеку…';
    try{await saveVideoClip(url,i+1)}catch(saveError){$('animationStatus').textContent='Кліп '+(i+1)+' створено, але не вдалося зберегти його локально: '+(saveError.message||String(saveError))}
    if(i===0){

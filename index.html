@@ -466,7 +466,7 @@ $('next').addEventListener('click',()=>{
  showStage(stage+1);
 });
 $('generateStory').addEventListener('click',async function(){if(!theme){setStatus('Повернись і обери тему.');return}const p='Ти сценарист ANIMORA. Відповідай мовою сайту ('+window.ANIMORA_LANGUAGE_NAME()+'). Створи оригінальну концепцію мультсеріалу. Тема: '+theme+'. Назва: '+$('seriesName').value+'. Додаткові побажання: '+$('extraIdea').value+'. Дай назву, короткий опис світу, головну зав’язку, конфлікт і арку першого сезону. Відповідь структуровано.';const a=await askAI(p,this);if(a){$('storyEdit').value=a;$('storyResult').textContent=a}});
-$('generateCharacters').addEventListener('click',async function(){const story=$('storyEdit').value.trim();if(!story){setStatus('Спочатку створи або впиши сюжет.');return}const a=await askAI('Ти дизайнер персонажів ANIMORA. Мовою сайту ('+window.ANIMORA_LANGUAGE_NAME()+') створи 3-5 головних персонажів для серіалу з таким сюжетом:\n'+story+'\nДля кожного вкажи ім’я, роль, зовнішність, характер, здібності та мотивацію. Збережи логічну узгодженість.',this);if(a){$('charactersEdit').value=a;$('charactersResult').textContent=a}});
+$('generateCharacters').addEventListener('click',async function(){const story=$('storyEdit').value.trim();if(!story){setStatus('Спочатку створи або впиши сюжет.');return}const a=await askAI('Ти дизайнер персонажів ANIMORA. Мовою сайту ('+window.ANIMORA_LANGUAGE_NAME()+') створи 3-5 головних персонажів для серіалу з таким сюжетом:\n'+story+'\nДля кожного вкажи ім’я, роль, зовнішність, характер, здібності та мотивацію. Збережи логічну узгодженість. Використовуй окремий чіткий абзац для кожного персонажа.',this);if(a){$('charactersEdit').value=a;$('charactersResult').textContent=a;$('characterArtStatus').textContent='Персонажі створені. Автоматично готую їхні зображення…';$('generateCharacterArt').click()}});
 $('generateCharacterArt').addEventListener('click',async function(){
  const chars=$('charactersEdit').value.trim(),story=$('storyEdit').value.trim();
  if(!chars){$('characterArtStatus').textContent='Спочатку створи персонажів.';return}
@@ -483,6 +483,7 @@ $('generateCharacterArt').addEventListener('click',async function(){
    const title=document.createElement('h3');title.textContent=item.name||'Персонаж';
    const img=document.createElement('img');img.alt='Образ персонажа '+title.textContent;img.loading='lazy';img.style.cssText='width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#11101d';
    const prompt=String(item.prompt).slice(0,900);img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=768&height=1024&nologo=true';
+   img.onload=()=>{if(!window.ANIMORA_SELECTED_CHARACTER_IMAGE){window.ANIMORA_SELECTED_CHARACTER_IMAGE=img.src;window.ANIMORA_SELECTED_CHARACTER_NAME=String(item.name||'Персонаж');$('animationPreview').src=img.src;$('animationPreview').classList.remove('hidden');$('animationStatus').textContent='Першого персонажа автоматично обрано для анімації. Можна переходити до створення відео.';}};
    img.onerror=()=>{img.alt='Не вдалося завантажити зображення';img.style.display='none';const note=document.createElement('p');note.className='muted';note.textContent='Сервіс генерації зображень тимчасово недоступний.';card.appendChild(note)};
    const caption=document.createElement('p');caption.className='small';caption.textContent='AI-концепт персонажа';
    const download=document.createElement('button');download.type='button';download.className='btn';download.textContent='⬇ Скачать изображение';
@@ -491,7 +492,7 @@ $('generateCharacterArt').addEventListener('click',async function(){
    useCharacter.addEventListener('click',()=>{if(!img.complete||!img.naturalWidth){$('characterArtStatus').textContent='Зачекай, поки зображення персонажа повністю завантажиться.';return}window.ANIMORA_SELECTED_CHARACTER_IMAGE=img.src;window.ANIMORA_SELECTED_CHARACTER_NAME=String(item.name||'Персонаж');$('animationPreview').src=img.src;$('animationPreview').classList.remove('hidden');$('animationStatus').textContent='Обрано персонажа «'+window.ANIMORA_SELECTED_CHARACTER_NAME+'». Його зображення буде передано у Wan 2.2 для image-to-video анімації.';$('animationImage').value='';$('stage4').classList.remove('hidden');$('stage4').scrollIntoView({behavior:'smooth'});});
    card.append(title,img,caption,download,useCharacter);$('characterArtGallery').appendChild(card);
   }
-  $('characterArtStatus').textContent='Описи готові. Зображення завантажуються із зовнішнього безкоштовного сервісу; можливі черги або тимчасові обмеження.';
+  $('characterArtStatus').textContent='Образи персонажів створюються. Після завантаження першого зображення його буде автоматично обрано для анімації. Якщо зображення не з’являється, зовнішній сервіс генерації тимчасово недоступний.';
  }catch(error){$('characterArtStatus').textContent='Не вдалося створити образи: '+(error instanceof Error?error.message:String(error))}
  finally{btn.disabled=false;btn.textContent='🎨 Створити зображення персонажів'}
 });

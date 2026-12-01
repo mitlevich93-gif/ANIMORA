@@ -227,7 +227,7 @@ export default {
         if (!prompt) return json({ error: "Опиши рух персонажа." }, 400);
         if (prompt.length > 1500) return json({ error: "Опис руху задовгий (максимум 1500 символів)." }, 413);
 
-        const duration = Math.max(0.5, Math.min(4.5, Number(form.get("duration") || 3.5)));
+        const duration = Math.max(2, Math.min(3.5, Number(form.get("duration") || 3.5)));
         const steps = Math.max(1, Math.min(12, Math.round(Number(form.get("steps") || 6))));
         const space = "https://cbensimon-wan2-2-fp8da-aoti-preview2.hf.space";
 
@@ -250,7 +250,7 @@ export default {
         const negativePrompt = "色调艳丽, 过曝, 静态, 细节模糊不清, 字幕, 画作, 静止, 整体发灰, 最差质量, 低质量, JPEG压缩残留, 多余的手指, 畸形的肢体, 手指融合, 杂乱的背景, 背景人很多, 倒着走";
         const data = [
           fileData, null, prompt, steps, negativePrompt, duration,
-          1, 1, 42, true, 5, "UniPCMultistep", 3.0, 16, true, true
+          1, 1, 42, true, 5, "UniPCMultistep", 3.0, 16, false, true
         ];
         const submitted = await fetch(space + "/gradio_api/call/generate_video", {
           method: "POST",

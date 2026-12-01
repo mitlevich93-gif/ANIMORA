@@ -234,7 +234,7 @@ export default {
         const upload = new FormData();
         upload.append("files", image, image.name || "animora-character.png");
         const uploaded = await fetch(space + "/gradio_api/upload", { method: "POST", body: upload });
-        if (!uploaded.ok) return json({ error: "Безкоштовний сервер анімації зараз недоступний для завантаження зображення. Спробуй пізніше.", upstreamStatus: uploaded.status }, 502);
+        if (!uploaded.ok) { const detail = (await uploaded.text()).slice(0, 500); return json({ error: "Hugging Face не прийняв зображення персонажа. Перевір формат PNG/JPG/WEBP і повтори спробу.", upstreamStatus: uploaded.status, upstreamDetail: detail }, 502); }
         const paths = await uploaded.json();
         if (!Array.isArray(paths) || !paths[0]) return json({ error: "Сервер анімації повернув невідомий формат файлу." }, 502);
 
@@ -257,7 +257,7 @@ export default {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ data })
         });
-        if (!submitted.ok) return json({ error: "Не вдалося поставити сцену в чергу генерації.", upstreamStatus: submitted.status }, 502);
+        if (!submitted.ok) { const detail = (await submitted.text()).slice(0, 500); return json({ error: "Wan 2.2 не прийняв завдання. Можлива тимчасова помилка або обмеження Hugging Face ZeroGPU.", upstreamStatus: submitted.status, upstreamDetail: detail }, 502); }
         const job = await submitted.json();
         if (!job.event_id) return json({ error: "Сервер анімації не повернув номер завдання." }, 502);
 

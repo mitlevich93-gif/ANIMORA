@@ -356,7 +356,7 @@ $('animationImage').addEventListener('change',()=>{
  }
  animationObjectUrl=URL.createObjectURL(file);preview.src=animationObjectUrl;preview.classList.remove('hidden');$('animationStatus').textContent='Зображення готове.';
 });
-const VIDEO_SPACE='https://cbensimon-wan2-2-fp8da-aoti-preview2.hf.space';
+const VIDEO_SPACE='https://zerogpu-aoti-wan2-2-fp8da-aoti-faster.hf.space';
 function getVideoUrl(fileData,depth=0){
  if(!fileData||depth>5)return '';
  if(typeof fileData==='string')return fileData.startsWith('http')?fileData:VIDEO_SPACE+'/gradio_api/file='+fileData;

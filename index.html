@@ -520,13 +520,28 @@ $('createAnimationScenes').addEventListener('click',async function(){
  const btn=this;btn.disabled=true;const old=btn.textContent;btn.textContent='⏳ Створюємо сцени…';
  $('animationStatus').textContent='ANIMORA AI перетворює сценарій на послідовність анімаційних сцен…';
  try{
-  const result=await askAI('Ти режисер анімаційного серіалу. Мова відповіді: '+window.ANIMORA_LANGUAGE_NAME()+'. Перетвори сценарій нижче на РІВНО 30 послідовних візуальних сцен для генерації відео. Кожна сцена має бути самодостатнім описом руху, дії персонажів і камери, без діалогів і без нумерації. Одна сцена розрахована на 3,5 секунди. Зберігай однакову зовнішність персонажів і логічну безперервність між сценами. Розділяй сцени окремим рядком, що містить тільки три дефіси: --- . Не додавай вступу, висновку чи markdown.\nПЕРСОНАЖІ:\n'+characters+'\nСЮЖЕТ:\n'+story+'\nСЦЕНАРІЙ:\n'+source,btn);
-  if(!result)throw new Error('AI не повернув список сцен.');
-  const scenes=result.trim().split(/^\s*---\s*$/m).map(s=>s.trim()).filter(Boolean).slice(0,40);
-  if(scenes.length<14)throw new Error('AI створив лише '+scenes.length+' сцен. Потрібно щонайменше 14 сцен для ролика від хвилини.');
-  $('animationPrompt').value=scenes.join('\n---\n');
-  $('animationDuration').value='3.5';
-  $('animationStatus').textContent='Готово: '+scenes.length+' сцен, орієнтовна тривалість '+Math.round(scenes.length*3.5)+' секунд. Натисни «Створити відео», щоб згенерувати кліпи.';
+  const scenePrompt='Ти режисер анімаційного серіалу. Мова: '+window.ANIMORA_LANGUAGE_NAME()+'. Створи РІВНО 30 коротких, послідовних візуальних сцен для відео. Кожна сцена = один кліп на 3,5 секунди. Кожен опис 1-2 речення: конкретна дія персонажів, рух камери й місце. Без діалогів, вступу та висновку. Виведи кожну сцену з нового рядка у форматі "1. опис", "2. опис" і так до "30. опис". Не об’єднуй сцени. Зберігай імена, зовнішність та безперервність.\\nПЕРСОНАЖІ:\\n'+characters+'\\nСЮЖЕТ:\\n'+story+'\\nСЦЕНАРІЙ:\\n'+source;
+   const parseScenes=raw=>{
+    const text=String(raw||'').trim().replace(/^\\uFEFF/,'').replace(/\\r/g,'').replace(/^\\x60{3}[^\\n]*\\n?/,'').replace(/\\n?\\x60{3}$/,'').trim();
+    const separated=text.split(/^\\s*---+\\s*$/m).map(x=>x.trim()).filter(Boolean);
+    if(separated.length>1)return separated;
+    const numbered=text.split(/(?=^\\s*(?:(?:сцена|scene)\\s*)?\\d{1,2}[.)、:-]\\s*)/im).map(x=>x.replace(/^\\s*(?:(?:сцена|scene)\\s*)?\\d{1,2}[.)、:-]\\s*/i,'').trim()).filter(Boolean);
+    if(numbered.length>1)return numbered;
+    const labeled=text.split(/(?=^\\s*(?:сцена|scene)\\s+\\d+\\s*[:.)-])/im).map(x=>x.replace(/^\\s*(?:сцена|scene)\\s+\\d+\\s*[:.)-]\\s*/i,'').trim()).filter(Boolean);
+    if(labeled.length>1)return labeled;
+    return text.split(/\\n\\s*\\n+/).map(x=>x.trim()).filter(Boolean);
+   };
+   let result=await askAI(scenePrompt,btn);
+   if(!result)throw new Error('AI не повернув сценарій сцен.');
+   let scenes=parseScenes(result).slice(0,40);
+   if(scenes.length<14){
+    $('animationStatus').textContent='AI повернув '+scenes.length+' сцен. Дозапитую відсутні сцени…';
+    const extra=await askAI('Продовжуй історію. Створи РІВНО '+(30-scenes.length)+' нових сцен, що логічно продовжують попередні. Мова: '+window.ANIMORA_LANGUAGE_NAME()+'. Кожна сцена 1-2 речення: дія персонажів і рух камери. Виведи лише нумерований список, кожна сцена з нового рядка, почни з '+(scenes.length+1)+'. Не повторюй попередні. Персонажі: '+characters+' Сюжет: '+story+' Сценарій: '+source+' Вже створені сцени: '+scenes.join(' | '),btn);
+    if(extra)scenes=scenes.concat(parseScenes(extra)).slice(0,40);
+   }
+   if(scenes.length<14)throw new Error('Після повторного запиту отримано лише '+scenes.length+' сцен. Потрібно щонайменше 14; спробуй ще раз або скороти сценарій.');
+   $('animationPrompt').value=scenes.join('\\n---\\n');
+   $('animationDuration').value='3.5';
  }catch(error){$('animationStatus').textContent='Не вдалося підготувати сцени: '+(error instanceof Error?error.message:String(error))}
  finally{btn.disabled=false;btn.textContent=old}
 });

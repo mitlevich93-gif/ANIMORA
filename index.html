@@ -414,7 +414,7 @@ async function readAnimationStream(stream){
  throw new Error('З’єднання завершилося до отримання відео. Спробуй ще раз.');
 }
 $('generateAnimation').addEventListener('click',async()=>{
- const image=$('animationImage').files?.[0],selectedImage=window.ANIMORA_SELECTED_CHARACTER_IMAGE||'';
+ let image=$('animationImage').files?.[0];const selectedImage=window.ANIMORA_SELECTED_CHARACTER_IMAGE||'';if(!image&&selectedImage.startsWith('blob:')){const generated=await fetch(selectedImage);const blob=await generated.blob();image=new File([blob],'animora-character.jpg',{type:blob.type||'image/jpeg'});}
  const scenes=$('animationPrompt').value.split(/^\s*---\s*$/m).map(s=>s.trim()).filter(Boolean);
  if(!image&&!selectedImage){$('animationStatus').textContent='Спочатку створи образ персонажа та натисни «Використовувати для анімації» або завантаж своє фото.';return}
  if(!scenes.length){$('animationStatus').textContent='Опиши рух персонажа у сцені.';return}
@@ -482,7 +482,7 @@ $('generateCharacterArt').addEventListener('click',async function(){
    const card=document.createElement('div');card.className='feature-card panel';
    const title=document.createElement('h3');title.textContent=item.name||'Персонаж';
    const img=document.createElement('img');img.alt='Образ персонажа '+title.textContent;img.loading='lazy';img.style.cssText='width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#11101d';
-   const prompt=String(item.prompt).slice(0,900);img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=768&height=1024&nologo=true';
+   const prompt=String(item.prompt).slice(0,1800);img.dataset.prompt=prompt;img.alt='Створюємо образ персонажа '+title.textContent;img.style.opacity='.55';fetch('/api/character-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:'Create a polished 2D animated series character concept, full body, portrait 3:4 composition, clean simple background. Character name: '+String(item.name||'Hero')+'. Character description: '+prompt+'. Consistent professional animation character design, expressive face, clear silhouette, no text.'})}).then(async response=>{const data=await response.json();if(!response.ok||!data.image)throw new Error(data.error||'Image generation failed');const binary=atob(data.image);const bytes=new Uint8Array(binary.length);for(let n=0;n<binary.length;n++)bytes[n]=binary.charCodeAt(n);img.src=URL.createObjectURL(new Blob([bytes],{type:data.mimeType||'image/jpeg'}));img.style.opacity='1'}).catch(error=>{img.alt='Не вдалося створити зображення';img.style.display='none';const note=document.createElement('p');note.className='muted';note.textContent='Cloudflare AI: '+(error.message||'сервіс тимчасово недоступний');card.appendChild(note)});
    img.onload=()=>{if(!window.ANIMORA_SELECTED_CHARACTER_IMAGE){window.ANIMORA_SELECTED_CHARACTER_IMAGE=img.src;window.ANIMORA_SELECTED_CHARACTER_NAME=String(item.name||'Персонаж');$('animationPreview').src=img.src;$('animationPreview').classList.remove('hidden');$('animationStatus').textContent='Першого персонажа автоматично обрано для анімації. Можна переходити до створення відео.';}};
    img.onerror=()=>{img.alt='Не вдалося завантажити зображення';img.style.display='none';const note=document.createElement('p');note.className='muted';note.textContent='Сервіс генерації зображень тимчасово недоступний.';card.appendChild(note)};
    const caption=document.createElement('p');caption.className='small';caption.textContent='AI-концепт персонажа';

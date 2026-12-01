@@ -225,7 +225,7 @@ export default {
         if (image.size > 8 * 1024 * 1024) return json({ error: "Зображення має бути не більше 8 МБ." }, 413);
         const prompt = String(form.get("prompt") || "").trim();
         if (!prompt) return json({ error: "Опиши рух персонажа." }, 400);
-        if (prompt.length > 1500) return json({ error: "Опис руху задовгий (максимум 1500 символів)." }, 413);
+        if (prompt.length > 5000) return json({ error: "Опис руху разом з інструкціями задовгий (максимум 5000 символів)." }, 413);
 
         const duration = Math.max(2, Math.min(3.5, Number(form.get("duration") || 3.5)));
         const steps = Math.max(1, Math.min(12, Math.round(Number(form.get("steps") || 6))));

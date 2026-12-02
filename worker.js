@@ -114,6 +114,39 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/video-proxy") {
+      if (request.method !== "GET") return json({ error: "Method not allowed. Use GET." }, 405);
+      const source = url.searchParams.get("url") || "";
+      let target;
+      try { target = new URL(source); } catch { return json({ error: "Invalid video URL." }, 400); }
+      if (target.protocol !== "https:" || target.hostname !== "zerogpu-aoti-wan2-2-fp8da-aoti-faster.hf.space" || !target.pathname.startsWith("/gradio_api/file=")) {
+        return json({ error: "Video source is not an approved ANIMORA animation file." }, 403);
+      }
+      try {
+        const upstream = await fetch(target.toString(), { headers: { "Accept": "video/mp4,application/octet-stream" } });
+        if (!upstream.ok) {
+          const detail = (await upstream.text()).slice(0, 500);
+          return json({ error: "Hugging Face не дозволив отримати тимчасовий MP4 (HTTP " + upstream.status + "): " + detail }, 502);
+        }
+        const bytes = await upstream.arrayBuffer();
+        if (bytes.byteLength < 12) return json({ error: "Hugging Face повернув порожній або неповний відеофайл." }, 502);
+        const signature = new Uint8Array(bytes, 4, 4);
+        if (String.fromCharCode(...signature) !== "ftyp") {
+          const sample = new TextDecoder().decode(bytes.slice(0, Math.min(300, bytes.byteLength)));
+          return json({ error: "Hugging Face повернув не MP4-файл: " + sample.slice(0, 220) }, 502);
+        }
+        return new Response(bytes, { status: 200, headers: {
+          ...CORS_HEADERS,
+          "Content-Type": "video/mp4",
+          "Content-Length": String(bytes.byteLength),
+          "Content-Disposition": 'attachment; filename="animora-video.mp4"',
+          "Cache-Control": "private, no-store"
+        }});
+      } catch (error) {
+        return json({ error: "Не вдалося передати MP4 через ANIMORA: " + (error instanceof Error ? error.message : String(error)) }, 502);
+      }
+    }
+
     if (url.pathname === "/api/character-image") {
       if (request.method !== "POST") return json({ error: "Method not allowed. Use POST." }, 405);
       if (!env.AI) return json({ error: "Workers AI не підключений до Worker. Перевір AI binding у Cloudflare." }, 503);

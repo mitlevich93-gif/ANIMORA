@@ -565,25 +565,58 @@ $('createAnimationScenes').addEventListener('click',async function(){
  $('animationStatus').textContent='ANIMORA AI перетворює сценарій на послідовність анімаційних сцен…';
  try{
   const scenePrompt='Ти режисер анімаційного серіалу. Мова: '+window.ANIMORA_LANGUAGE_NAME()+'. Створи РІВНО 30 коротких, послідовних візуальних сцен для відео. Кожна сцена = один кліп на 3,5 секунди. Кожен опис 1-2 речення: конкретна дія персонажів, рух камери й місце. Без діалогів, вступу та висновку. Виведи кожну сцену з нового рядка у форматі "1. опис", "2. опис" і так до "30. опис". Не об’єднуй сцени. Зберігай імена, зовнішність та безперервність.\\nПЕРСОНАЖІ:\\n'+characters+'\\nСЮЖЕТ:\\n'+story+'\\nСЦЕНАРІЙ:\\n'+source;
-   const parseScenes=raw=>{
-    const text=String(raw||'').trim().replace(/^\\uFEFF/,'').replace(/\\r/g,'').replace(/^\\x60{3}[^\\n]*\\n?/,'').replace(/\\n?\\x60{3}$/,'').trim();
-    const separated=text.split(/^\\s*---+\\s*$/m).map(x=>x.trim()).filter(Boolean);
-    if(separated.length>1)return separated;
-    const numbered=text.split(/(?=^\\s*(?:(?:сцена|scene)\\s*)?\\d{1,2}[.)、:-]\\s*)/im).map(x=>x.replace(/^\\s*(?:(?:сцена|scene)\\s*)?\\d{1,2}[.)、:-]\\s*/i,'').trim()).filter(Boolean);
-    if(numbered.length>1)return numbered;
-    const labeled=text.split(/(?=^\\s*(?:сцена|scene)\\s+\\d+\\s*[:.)-])/im).map(x=>x.replace(/^\\s*(?:сцена|scene)\\s+\\d+\\s*[:.)-]\\s*/i,'').trim()).filter(Boolean);
-    if(labeled.length>1)return labeled;
-    return text.split(/\\n\\s*\\n+/).map(x=>x.trim()).filter(Boolean);
-   };
-   let result=await askAI(scenePrompt,btn);
-   if(!result)throw new Error('AI не повернув сценарій сцен.');
-   let scenes=parseScenes(result).slice(0,40);
-   if(scenes.length<14){
-    $('animationStatus').textContent='AI повернув '+scenes.length+' сцен. Дозапитую відсутні сцени…';
-    const extra=await askAI('Продовжуй історію. Створи РІВНО '+(30-scenes.length)+' нових сцен, що логічно продовжують попередні. Мова: '+window.ANIMORA_LANGUAGE_NAME()+'. Кожна сцена 1-2 речення: дія персонажів і рух камери. Виведи лише нумерований список, кожна сцена з нового рядка, почни з '+(scenes.length+1)+'. Не повторюй попередні. Персонажі: '+characters+' Сюжет: '+story+' Сценарій: '+source+' Вже створені сцени: '+scenes.join(' | '),btn);
-    if(extra)scenes=scenes.concat(parseScenes(extra)).slice(0,40);
-   }
-   if(scenes.length<14)throw new Error('Після повторного запиту отримано лише '+scenes.length+' сцен. Потрібно щонайменше 14; спробуй ще раз або скороти сценарій.');
+    const parseScenes=raw=>{
+     let text=String(raw||'').trim().replace(/^\uFEFF/,'').replace(/\r/g,'').replace(/^`{3}[^\n]*\n?/,'').replace(/\n?`{3}$/,'').trim();
+     if(!text)return [];
+     try{
+      const parsed=JSON.parse(text);
+      const list=Array.isArray(parsed)?parsed:(parsed.scenes||parsed.items||parsed.data||[]);
+      if(Array.isArray(list)){
+       const fromJson=list.map(x=>typeof x==='string'?x:(x.description||x.scene||x.text||'')).map(x=>String(x).trim()).filter(Boolean);
+       if(fromJson.length>1)return fromJson;
+      }
+     }catch{}
+     const separated=text.split(/^\s*(?:---+|\*\*\*)\s*$/m).map(x=>x.trim()).filter(Boolean);
+     if(separated.length>1)return separated;
+     const markers=[...text.matchAll(/(?:^|\n)\s*(?:(?:сцена|scene)\s*)?\d{1,2}[.)、:-]\s*/gim)];
+     if(markers.length>1){
+      const result=[];
+      for(let i=0;i<markers.length;i++){
+       const from=markers[i].index+markers[i][0].length;
+       const to=i+1<markers.length?markers[i+1].index:text.length;
+       const scene=text.slice(from,to).trim();
+       if(scene)result.push(scene);
+      }
+      if(result.length>1)return result;
+     }
+     const labeled=[...text.matchAll(/(?:^|\n)\s*(?:сцена|scene)\s+\d+\s*[:.)-]\s*/gim)];
+     if(labeled.length>1){
+      const result=[];
+      for(let i=0;i<labeled.length;i++){
+       const from=labeled[i].index+labeled[i][0].length;
+       const to=i+1<labeled.length?labeled[i+1].index:text.length;
+       const scene=text.slice(from,to).trim();
+       if(scene)result.push(scene);
+      }
+      if(result.length>1)return result;
+     }
+     const lines=text.split(/\n+/).map(x=>x.replace(/^\s*(?:[-*•]\s*)/,'').trim()).filter(Boolean);
+     if(lines.length>1)return lines;
+     return text.split(/\n\s*\n+/).map(x=>x.trim()).filter(Boolean);
+    };
+    let result=await askAI(scenePrompt,btn);
+    if(!result)throw new Error('AI не повернув сценарій сцен.');
+    let scenes=parseScenes(result).slice(0,30);
+    for(let round=0;scenes.length<14&&round<3;round++){
+     const needed=Math.min(8,20-scenes.length);
+     $('animationStatus').textContent='AI повернув '+scenes.length+' сцен. Дозапитую ще '+needed+' сцен ('+(round+1)+' із 3)…';
+     const extra=await askAI('Продовжуй історію мультсеріалу. Створи РІВНО '+needed+' НОВИХ сцен. Кожну сцену обов’язково виведи з нового рядка у форматі "'+(scenes.length+1)+'. опис", "'+(scenes.length+2)+'. опис" тощо. Не об’єднуй сцени в абзац і не додавай вступ. Мова: '+window.ANIMORA_LANGUAGE_NAME()+'. Кожен опис 1-2 речення: конкретна дія персонажів, рух камери та місце. Не повторюй уже створені сцени. Персонажі: '+characters+'\nСюжет: '+story+'\nСценарій: '+source+'\nВже створені сцени:\n'+scenes.map((x,i)=>(i+1)+'. '+x).join('\n'),btn);
+     if(extra){
+      const added=parseScenes(extra);
+      if(added.length)scenes=scenes.concat(added).slice(0,30);
+     }
+    }
+    if(scenes.length<14)throw new Error('Після повторного запиту отримано лише '+scenes.length+' сцен. Потрібно щонайменше 14; спробуй ще раз або скороти сценарій.');
    $('animationPrompt').value=scenes.join('\\n---\\n');
    $('animationDuration').value='3.5';
  }catch(error){$('animationStatus').textContent='Не вдалося підготувати сцени: '+(error instanceof Error?error.message:String(error))}

@@ -381,10 +381,16 @@ function openVideoDB(){
  return videoDbPromise;
 }
 async function saveVideoClip(url,index,blobOverride){
- const blob=blobOverride||await (async()=>{const response=await fetch(url);if(!response.ok)throw new Error('Не вдалося завантажити MP4 для збереження (HTTP '+response.status+').');return response.blob()})();
- if(!blob.size)throw new Error('Відеосервіс повернув порожній MP4.');
+ const proxyUrl=ANIMATE_API.replace(/\\/api\\/animate$/,'/api/video-proxy')+'?url='+encodeURIComponent(url);
+ const response=blobOverride?null:await fetch(proxyUrl);
+ if(response&&!response.ok){let detail='HTTP '+response.status;try{const data=await response.json();detail=data.error||detail}catch{}throw new Error('Не вдалося отримати справжній MP4 від сервера анімації: '+detail)}
+ const blob=blobOverride||await response.blob();
+ if(!blob.size)throw new Error('Відеосервіс повернув порожній файл.');
+ const header=new Uint8Array(await blob.slice(0,16).arrayBuffer());
+ const isMp4=header.length>=8&&String.fromCharCode(...header.slice(4,8))==='ftyp';
+ if(!isMp4)throw new Error('Сервер повернув не MP4, а службову відповідь. Файл не буде помилково доданий до бібліотеки.');
  const db=await openVideoDB();
- const record={id:Date.now()+'-'+Math.random().toString(36).slice(2),name:'animora-scene-'+String(index).padStart(2,'0')+'.mp4',blob,createdAt:new Date().toISOString(),project:$('seriesName')?.value?.trim()||'Мій серіал',scene:index};
+ const record={id:Date.now()+'-'+Math.random().toString(36).slice(2),name:'animora-scene-'+String(index).padStart(2,'0')+'.mp4',blob:blob.type==='video/mp4'?blob:new Blob([blob],{type:'video/mp4'}),createdAt:new Date().toISOString(),project:$('seriesName')?.value?.trim()||'Мій серіал',scene:index};
  await new Promise((resolve,reject)=>{const tx=db.transaction('clips','readwrite');tx.objectStore('clips').add(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Не вдалося записати відео.'))});
  await renderSavedVideos();
  return record;
@@ -464,15 +470,16 @@ $('generateAnimation').addEventListener('click',async()=>{
    }
    if(!url)throw new Error('Не вдалося отримати відео після трьох спроб.');
    $('animationStatus').textContent='Сцену '+(i+1)+' створено. Зберігаємо MP4 у бібліотеку…';
-   try{await saveVideoClip(url,i+1)}catch(saveError){$('animationStatus').textContent='Кліп '+(i+1)+' створено, але не вдалося зберегти його локально: '+(saveError.message||String(saveError))}
+   let savedRecord=null;try{savedRecord=await saveVideoClip(url,i+1)}catch(saveError){throw new Error('Кліп створено, але збереження MP4 не вдалося: '+(saveError.message||String(saveError)))}
+   const playableUrl=URL.createObjectURL(savedRecord.blob);
    if(i===0){
-    $('animationVideo').src=url;$('animationVideo').classList.remove('hidden');
-    $('animationDownload').href=url;$('animationDownload').download='animora-scene-01.mp4';$('animationDownload').classList.remove('hidden');
+    $('animationVideo').src=playableUrl;$('animationVideo').classList.remove('hidden');
+    $('animationDownload').href=playableUrl;$('animationDownload').download=savedRecord.name;$('animationDownload').classList.remove('hidden');
    }else{
     const card=document.createElement('div');card.className='panel';card.style.marginTop='14px';
     const title=document.createElement('h3');title.textContent='Сцена '+(i+1);
-    const video=document.createElement('video');video.src=url;video.controls=true;video.playsInline=true;video.style.cssText='width:100%;max-height:420px;border-radius:12px;background:#090812';
-    const link=document.createElement('a');link.href=url;link.download='animora-scene-'+String(i+1).padStart(2,'0')+'.mp4';link.className='btn';link.style.display='inline-block';link.style.marginTop='10px';link.textContent='Завантажити кліп '+(i+1)+' (MP4)';
+    const video=document.createElement('video');video.src=playableUrl;video.controls=true;video.playsInline=true;video.style.cssText='width:100%;max-height:420px;border-radius:12px;background:#090812';
+    const link=document.createElement('a');link.href=playableUrl;link.download=savedRecord.name;link.className='btn';link.style.display='inline-block';link.style.marginTop='10px';link.textContent='Завантажити кліп '+(i+1)+' (MP4)';
     card.append(title,video,link);$('animationClips').appendChild(card);
    }
    completed++;$('animationStatus').textContent='Готово сцен: '+completed+' із '+scenes.length+'.';

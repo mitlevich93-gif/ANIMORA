@@ -306,6 +306,7 @@ const $=id=>document.getElementById(id);
 let stage=0,theme='',project={createdAt:new Date().toISOString()};
 function showStage(n){
  stage=Math.max(0,Math.min(4,n));
+ if(typeof saveDraft==='function')saveDraft(false);
  for(let i=0;i<5;i++)$('stage'+i).classList.toggle('hidden',i!==stage);
  document.querySelectorAll('.step').forEach((e,i)=>{e.classList.toggle('active',i===stage);e.classList.toggle('done',i<stage)});
  $('progressBar').style.width=((stage+1)*20)+'%';

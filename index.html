@@ -386,59 +386,7 @@ async function saveVideoClip(url,index,blobOverride){
  const db=await openVideoDB();
  const record={id:Date.now()+'-'+Math.random().toString(36).slice(2),name:'animora-scene-'+String(index).padStart(2,'0')+'.mp4',blob,createdAt:new Date().toISOString(),project:$('seriesName')?.value?.trim()||'Мій серіал',scene:index};
  await new Promise((resolve,reject)=>{const tx=db.transaction('clips','readwrite');tx.objectStore('clips').add(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Не вдалося записати відео.'))});
- await
- // Local draft autosave: keeps the creator's work when navigating back or reloading.
- const DRAFT_KEY='animora_creator_draft_v2';
- const DRAFT_FIELDS=['seriesName','extraIdea','storyEdit','charactersEdit','scriptEdit','animationPrompt','animationDuration','episodeCount','episodeMinutes','animationQuality','includeVoice'];
- let draftSaveTimer=null;
- function collectDraft(){
-  const fields={};
-  for(const id of DRAFT_FIELDS){const el=$(id);if(el)fields[id]=el.type==='checkbox'?el.checked:el.value}
-  return {version:2,savedAt:new Date().toISOString(),stage,theme,language:$('language')?.value||'uk',fields};
- }
- function saveDraft(showNotice=false){
-  try{
-   localStorage.setItem(DRAFT_KEY,JSON.stringify(collectDraft()));
-   if(showNotice)setStatus('Чернетку збережено на цьому пристрої.');
-   return true;
-  }catch(error){if(showNotice)setStatus('Не вдалося зберегти чернетку: '+(error.message||String(error)));return false}
- }
- function scheduleDraftSave(){clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(()=>saveDraft(false),250)}
- function restoreDraft(showNotice=true){
-  let draft;try{draft=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null')}catch{draft=null}
-  if(!draft||draft.version!==2||!draft.fields)return false;
-  for(const [id,value] of Object.entries(draft.fields)){const el=$(id);if(el&&typeof value!=='undefined'){if(el.type==='checkbox')el.checked=!!value;else el.value=String(value)}}
-  theme=typeof draft.theme==='string'?draft.theme:'';
-  document.querySelectorAll('[data-theme]').forEach(el=>el.classList.toggle('selected',el.dataset.theme===theme));
-  if(draft.language&&$('language')){$('language').value=draft.language;if(typeof window.applyAnimoraLanguage==='function')window.applyAnimoraLanguage(draft.language)}
-  updateTimeEstimate();
-  const target=Number.isInteger(draft.stage)?Math.max(0,Math.min(4,draft.stage)):0;
-  $('wizard').classList.remove('hidden');
-  showStage(target);
-  if(target===4&&draft.fields.storyEdit&&draft.fields.charactersEdit&&draft.fields.scriptEdit){
-   project={...project,name:draft.fields.seriesName||'Мій мультсеріал',theme,idea:draft.fields.extraIdea||'',story:draft.fields.storyEdit,characters:draft.fields.charactersEdit,script:draft.fields.scriptEdit};
-   $('finalResult').textContent='Назва: '+project.name+'\nТема: '+theme+'\n\nСЮЖЕТ\n'+project.story+'\n\nПЕРСОНАЖІ\n'+project.characters+'\n\nСЦЕНАРІЙ\n'+project.script;
-  }
-  if(showNotice)setStatus('Останню чернетку відновлено. Можеш продовжити з попереднього кроку.');
-  return true;
- }
- const draftBar=document.createElement('div');
- draftBar.className='panel';
- draftBar.style.cssText='display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px';
- const draftText=document.createElement('span');draftText.className='small';draftText.textContent='Чернетка автоматично зберігається в цьому браузері.';
- const draftActions=document.createElement('div');draftActions.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
- const saveDraftButton=document.createElement('button');saveDraftButton.type='button';saveDraftButton.className='btn';saveDraftButton.textContent='Зберегти зараз';saveDraftButton.addEventListener('click',()=>saveDraft(true));
- const restoreDraftButton=document.createElement('button');restoreDraftButton.type='button';restoreDraftButton.className='btn';restoreDraftButton.textContent='Відновити чернетку';restoreDraftButton.addEventListener('click',()=>{if(!restoreDraft(true))setStatus('Збереженої чернетки поки немає.')});
- draftActions.append(saveDraftButton,restoreDraftButton);draftBar.append(draftText,draftActions);
- const wizard=$('wizard');if(wizard)wizard.insertBefore(draftBar,wizard.firstChild);
- DRAFT_FIELDS.forEach(id=>{const el=$(id);if(el){el.addEventListener('input',scheduleDraftSave);el.addEventListener('change',scheduleDraftSave)}});
- $('themes')?.addEventListener('click',scheduleDraftSave);
- $('back')?.addEventListener('click',()=>saveDraft(false));
- $('next')?.addEventListener('click',()=>saveDraft(false));
- window.addEventListener('beforeunload',()=>saveDraft(false));
- if(localStorage.getItem(DRAFT_KEY)){draftText.textContent='Знайдено локальну чернетку. Натисни «Відновити чернетку», щоб продовжити.'}
-
- renderSavedVideos();
+ await renderSavedVideos();
  return record;
 }
 async function renderSavedVideos(){
@@ -535,6 +483,36 @@ $('generateAnimation').addEventListener('click',async()=>{
  }finally{btn.disabled=false;btn.textContent='✦ Створити відео'}
  });
 renderSavedVideos();
+
+ // Local draft autosave and restore controls.
+ const DRAFT_KEY='animora_creator_draft_v2';
+ const DRAFT_FIELDS=['seriesName','extraIdea','storyEdit','charactersEdit','scriptEdit','animationPrompt','animationDuration','episodeCount','episodeMinutes','animationQuality','includeVoice'];
+ let draftSaveTimer=null;
+ function collectDraft(){const fields={};for(const id of DRAFT_FIELDS){const el=$(id);if(el)fields[id]=el.type==='checkbox'?el.checked:el.value}return {version:2,savedAt:new Date().toISOString(),stage,theme,language:$('language')?.value||'uk',fields}}
+ function saveDraft(showNotice=false){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(collectDraft()));if(showNotice)setStatus('Чернетку збережено на цьому пристрої.');return true}catch(error){if(showNotice)setStatus('Не вдалося зберегти чернетку: '+(error.message||String(error)));return false}}
+ function scheduleDraftSave(){clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(()=>saveDraft(false),250)}
+ function restoreDraft(showNotice=true){
+  let draft;try{draft=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null')}catch{draft=null}
+  if(!draft||draft.version!==2||!draft.fields)return false;
+  for(const [id,value] of Object.entries(draft.fields)){const el=$(id);if(el&&typeof value!=='undefined'){if(el.type==='checkbox')el.checked=!!value;else el.value=String(value)}}
+  theme=typeof draft.theme==='string'?draft.theme:'';
+  document.querySelectorAll('[data-theme]').forEach(el=>el.classList.toggle('selected',el.dataset.theme===theme));
+  if(draft.language&&$('language')){$('language').value=draft.language;if(typeof window.applyAnimoraLanguage==='function')window.applyAnimoraLanguage(draft.language)}
+  updateTimeEstimate();const target=Number.isInteger(draft.stage)?Math.max(0,Math.min(4,draft.stage)):0;
+  $('wizard').classList.remove('hidden');showStage(target);
+  if(target===4&&draft.fields.storyEdit&&draft.fields.charactersEdit&&draft.fields.scriptEdit){project={...project,name:draft.fields.seriesName||'Мій мультсеріал',theme,idea:draft.fields.extraIdea||'',story:draft.fields.storyEdit,characters:draft.fields.charactersEdit,script:draft.fields.scriptEdit};$('finalResult').textContent='Назва: '+project.name+'\nТема: '+theme+'\n\nСЮЖЕТ\n'+project.story+'\n\nПЕРСОНАЖІ\n'+project.characters+'\n\nСЦЕНАРІЙ\n'+project.script}
+  if(showNotice)setStatus('Останню чернетку відновлено. Можеш продовжити з попереднього кроку.');return true;
+ }
+ const draftBar=document.createElement('div');draftBar.className='panel';draftBar.style.cssText='display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px';
+ const draftText=document.createElement('span');draftText.className='small';draftText.textContent='Чернетка автоматично зберігається в цьому браузері.';
+ const draftActions=document.createElement('div');draftActions.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+ const saveDraftButton=document.createElement('button');saveDraftButton.type='button';saveDraftButton.className='btn';saveDraftButton.textContent='Зберегти зараз';saveDraftButton.addEventListener('click',()=>saveDraft(true));
+ const restoreDraftButton=document.createElement('button');restoreDraftButton.type='button';restoreDraftButton.className='btn';restoreDraftButton.textContent='Відновити чернетку';restoreDraftButton.addEventListener('click',()=>{if(!restoreDraft(true))setStatus('Збереженої чернетки поки немає.')});
+ draftActions.append(saveDraftButton,restoreDraftButton);draftBar.append(draftText,draftActions);const wizard=$('wizard');if(wizard)wizard.insertBefore(draftBar,wizard.firstChild);
+ DRAFT_FIELDS.forEach(id=>{const el=$(id);if(el){el.addEventListener('input',scheduleDraftSave);el.addEventListener('change',scheduleDraftSave)}});
+ $('themes')?.addEventListener('click',scheduleDraftSave);$('back')?.addEventListener('click',()=>saveDraft(false));$('next')?.addEventListener('click',()=>saveDraft(false));window.addEventListener('beforeunload',()=>saveDraft(false));
+ if(localStorage.getItem(DRAFT_KEY))draftText.textContent='Знайдено локальну чернетку. Натисни «Відновити чернетку», щоб продовжити.';
+
 function updateTimeEstimate(){const count=Math.max(1,Math.min(100,Number($('episodeCount').value)||1));const minutes=Math.max(1,Math.min(60,Number($('episodeMinutes').value)||1));const rate=Number($('animationQuality').value)||25;const voice=$('includeVoice').checked;const total=count*minutes*rate+(count*8)+(voice?count*minutes*5:0);const h=Math.floor(total/60),m=total%60;$('timeEstimate').textContent='Орієнтовний час планового виробництва: '+(h?h+' год ':'')+m+' хв. Оцінка буде уточнюватися після підключення реального рушія анімації та вимірювання швидкості генерації.'}
 ['episodeCount','episodeMinutes','animationQuality','includeVoice'].forEach(id=>$(id).addEventListener('input',updateTimeEstimate));updateTimeEstimate();
 $('begin').addEventListener('click',()=>{$('wizard').classList.remove('hidden');showStage(0)});

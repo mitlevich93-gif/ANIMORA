@@ -417,7 +417,7 @@ async function saveVideoClip(url,index,blobOverride){
   showStage(target);
   if(target===4&&draft.fields.storyEdit&&draft.fields.charactersEdit&&draft.fields.scriptEdit){
    project={...project,name:draft.fields.seriesName||'Мій мультсеріал',theme,idea:draft.fields.extraIdea||'',story:draft.fields.storyEdit,characters:draft.fields.charactersEdit,script:draft.fields.scriptEdit};
-   $('finalResult').textContent='Назва: '+project.name+'\\nТема: '+theme+'\\n\\nСЮЖЕТ\\n'+project.story+'\\n\\nПЕРСОНАЖІ\\n'+project.characters+'\\n\\nСЦЕНАРІЙ\\n'+project.script;
+   $('finalResult').textContent='Назва: '+project.name+'\nТема: '+theme+'\n\nСЮЖЕТ\\n'+project.story+'\n\nПЕРСОНАЖІ\\n'+project.characters+'\n\nСЦЕНАРІЙ\\n'+project.script;
   }
   if(showNotice)setStatus('Останню чернетку відновлено. Можеш продовжити з попереднього кроку.');
   return true;

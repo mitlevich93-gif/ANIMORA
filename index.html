@@ -381,7 +381,7 @@ function openVideoDB(){
  return videoDbPromise;
 }
 async function saveVideoClip(url,index,blobOverride){
- const proxyUrl=ANIMATE_API.replace(/\\/api\\/animate$/,'/api/video-proxy')+'?url='+encodeURIComponent(url);
+ const proxyUrl=ANIMATE_API.replace('/api/animate','/api/video-proxy')+'?url='+encodeURIComponent(url);
  const response=blobOverride?null:await fetch(proxyUrl);
  if(response&&!response.ok){let detail='HTTP '+response.status;try{const data=await response.json();detail=data.error||detail}catch{}throw new Error('Не вдалося отримати справжній MP4 від сервера анімації: '+detail)}
  const blob=blobOverride||await response.blob();
